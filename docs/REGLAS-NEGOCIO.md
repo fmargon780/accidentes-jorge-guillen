@@ -14,3 +14,4 @@ Una línea por decisión: la decisión · la frase de quien la tomó · la fecha
 - Los datos se guardan como los pide Séneca, para que un robot los copie más adelante · «es muy probable que tengamos que construir un robot que escriba (a demanda de Inma) los datos de estos partes en Séneca» (Francisco) · 3-dic-2026
 - Apps Script con las cuatro reglas de rapidez de `CLAUDE.md` · Francisco eligió esa opción tras decir que estas apps «suelen ser muy lentas» · 3-dic-2026
 - Los datos son de la coordinadora (su hoja y su carpeta); la app se publica desde la cuenta del instituto de Francisco · Francisco, de acuerdo · 3-dic-2026
+- La lista del alumnado por unidad sale de Séneca en CSV: la exporta Inma con su perfil y, si no puede, se pide al equipo directivo · «si con el perfil de Inma no pudieramos hacer la exportación del alumnado por unidad en formato csv se lo pediremos al equipo directivo» (Francisco) · 3-dic-2026
