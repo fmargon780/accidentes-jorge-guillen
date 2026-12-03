@@ -82,4 +82,7 @@ El enlace (parte 2 de lo que pidió) ya está: la app se montó el 3-dic-2026 y 
 
 ## Revisión y respuestas durante el trabajo
 
-- (las apunta Claude Code, para Claude: qué ha hecho, qué no ha podido ver y sus dudas)
+- Segundo revisor (3-dic-2026, visto en local con datos inventados, 1366×768): coincide el orden y los textos del parte de alumnado; sin barra para bajar con y sin lesiones; «Adjuntar documento» siempre visible entre el lugar y la descripción; lesiones solo con informe Sí (con No o Pendiente se ocultan y no se guardan); «Otros datos» al final con los cuatro campos; obligatorios sin cambios; personal solo cambia «Fecha del accidente»; servidor: sin informe Sí no hay lesiones, el documento se guarda con cualquier valor; 43 pruebas en verde.
+- No coincidía y se corrigió: tres textos del detalle de «Partes recibidos» abreviados («Desperfectos», «Qué se hizo», «Informe médico»); ahora llevan los mismos textos que el formulario.
+- Lo que hace la app sin que el texto lo pida: título «Lesiones» sobre las casillas cuando salen; se quita la ayuda «Súbelo aquí…» (ya no hay documento solo con Sí); `main` baja de 12/80 a 10/70 de relleno para que quepa sin bajar (afecta a todas las pantallas, sin cambio visible); «Testigos» y «Hora del aviso» comparten fila. Se dejan porque son consecuencia directa de lo pedido.
+- No lo he podido ver: la app publicada (Claude Code no entra en Apps Script ni en Chrome). Falta que Claude pegue nada: `Arranque.gs` no cambia, el código nuevo lo baja de `main` en 10 minutos como mucho. Tiempos reales sin medir.

@@ -300,10 +300,10 @@ function pintar(){const q=$('buscar').value.toLowerCase(),e=$('festado').value;
 function detalle(){const p=partes.find(x=>x['Nº']===sel);if(!p){$('det').innerHTML='<span class="ayuda">Elige un parte de la lista para ver sus datos.</span>';return}
  const doc=enlaceOk(p['Adjuntar documento'])?`<a href="${esc(p['Adjuntar documento'])}" target="_blank" rel="noopener">Ver el documento</a>`:'';
  const f=[['Año académico',p['Año académico']],['Curso',p.Curso],['Unidad',p.Unidad],['Alumno/a',p['Alumno o alumna']],['Fecha del accidente',p.Fecha],['Hora',p.Hora],['Lugar del accidente',p.Lugar],
-  ['Adjuntar documento','\u0001'],['Descripción detallada y circunstanciada de los hechos',p[SENECA]],['Informe médico',p['Informe médico']],['Lesiones',lesionDe(p).join(', ')],
+  ['Adjuntar documento','\u0001'],['Descripción detallada y circunstanciada de los hechos',p[SENECA]],['¿Hay informe médico?',p['Informe médico']],['Lesiones',lesionDe(p).join(', ')],
   ['Asistencia recibida',p['Asistencia recibida']+(p['Por parte de quién']?' · '+p['Por parte de quién']:'')],['Persona que hace la comunicación a los familiares',p['Persona que comunica a la familia']],
-  ['Desperfectos en elementos de uso habitual',p.Desperfectos]];
- const g=[['Qué estaba haciendo',p['Qué hacía']],['Qué se hizo',p['Qué se hizo']],['Hora del aviso',p['Hora del aviso']],['Testigos',p.Testigos],['Lo envió',p['Lo envió']]];
+  ['Hacer constar si se han producido desperfectos en elementos de uso habitual del alumno o alumna (gafas, audífonos, muletas, otras prótesis, etc.)',p.Desperfectos]];
+ const g=[['Qué estaba haciendo',p['Qué hacía']],['Qué se hizo en el momento',p['Qué se hizo']],['Hora del aviso',p['Hora del aviso']],['Testigos',p.Testigos],['Lo envió',p['Lo envió']]];
  const dl=a=>a.map(([k,v])=>`<dt>${esc(k)}</dt><dd>${v==='\u0001'?(doc||'—'):esc(v||'—')}</dd>`).join('');
  const grab=p.Estado===GRAB;
  $('det').innerHTML=`<h2>Parte ${esc(p['Nº'])} · en el orden de Séneca</h2><dl>${dl(f)}</dl><h2 style="margin-top:8px">Otros datos</h2><dl>${dl(g)}</dl>

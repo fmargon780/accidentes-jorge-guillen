@@ -3,7 +3,7 @@
 Se lee siempre. Se actualiza sustituyendo la línea vieja, nunca añadiendo otra debajo.
 Si algo deja de ser verdad, se borra. Máximo 160 líneas y 20 KB.
 
-Última actualización: 3-dic-2026 (montaje, fila 6).
+Última actualización: 3-dic-2026 (fila 6).
 
 ## 1. Lo básico
 
@@ -32,6 +32,8 @@ a Séneca (fila 3), por eso los datos se guardan con los mismos valores que usa 
 - 3-dic-2026: fila 1 programada: `web/index.html`, `apps-script/Servidor.gs` (`cargar`, `guardar`, `marcar`, `montar`), `apps-script/Arranque.gs`, `version.json`, pruebas en `pruebas/` (`npm test`). Para ver la página en local: `node pruebas/servir.js` (servidor simulado, datos inventados).
 
 - 3-dic-2026: fila 2 programada: pestaña «Accidente de personal» y «Personal» en Partes recibidos. Servidor: `guardarPersonal`, `completarPersonal`, `marcar(n, estado, 'personal')`; pestañas `PartesPersonal` y `Personal` (la lista del personal la escribe Inma a mano hasta la fila 5). Un solo contador de números para alumnos y personal. Los de fuera del colegio quedan «No va a Séneca». `cargar()` sigue siendo una sola llamada.
+
+- 3-dic-2026: fila 6 (v1.2.0): el parte de alumnado usa los textos y el orden de Séneca; «Adjuntar documento» siempre; las lesiones solo salen y se guardan con informe médico Sí; «Otros datos» al final. `Arranque.gs` no cambia.
 
 ## 4. Reglas de código que no se pueden olvidar
 
