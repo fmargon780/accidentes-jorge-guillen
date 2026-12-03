@@ -11,7 +11,7 @@ Cómo se escribe una fila, qué estados hay y cómo se trabaja esta cola: `docs/
 
 | Nº | Instrucción | Estado | Notas |
 |---|---|---|---|
-| 1 | [docs/1-PARTE-DE-ALUMNOS.md](1-PARTE-DE-ALUMNOS.md) | PENDIENTE (3-dic-2026) | «El parte de accidente de un alumno y la lista de partes de Inma» · para qué: que quien vea un accidente lo cuente en una sola pantalla y la coordinadora lo tenga ordenado como lo pide Séneca |
+| 1 | [docs/1-PARTE-DE-ALUMNOS.md](1-PARTE-DE-ALUMNOS.md) | EN CURSO (3-dic-2026) | «El parte de accidente de un alumno y la lista de partes de Inma» · para qué: que quien vea un accidente lo cuente en una sola pantalla y la coordinadora lo tenga ordenado como lo pide Séneca |
 | 2 | Parte de accidente o incidente de personal, con los datos de Séneca (proyecto de Claude, «Accidentes - datos que pide Séneca») y lo acordado el 2-dic-2026: quién informa, persona afectada (del colegio o de fuera), fecha, hora, dónde, trabajo habitual, tareas, descripción, testigos y observaciones; cuenta de cotización y mutua las pone la coordinadora | IDEA (3-dic-2026) | «El parte de accidente del personal» · para qué: lo mismo que la fila 1, para trabajadores. Necesita la fila 1 |
 | 3 | Robot que, cuando Inma lo pida, escribe en Séneca los partes de la app | IDEA (3-dic-2026) | «El robot que pasa los partes a Séneca» · para qué: que Inma no copie a mano cada parte. Necesita la fila 1 |
 | 4 | Conseguir de Séneca la lista del alumnado por unidad (unidad, curso, nombre) para la pestaña Alumnado de la hoja | IDEA (3-dic-2026 · paso de Inma) | te pido: sacar de Séneca, con el perfil de Inma, la lista del alumnado por unidad en CSV; si su perfil no deja, pedírsela al equipo directivo |
