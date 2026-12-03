@@ -3,11 +3,11 @@
 Se lee siempre. Se actualiza sustituyendo la línea vieja, nunca añadiendo otra debajo.
 Si algo deja de ser verdad, se borra. Máximo 160 líneas y 20 KB.
 
-Última actualización: 3-dic-2026.
+Última actualización: 3-dic-2026 (fila 1).
 
 ## 1. Lo básico
 
-- Dirección publicada: todavía no hay (se monta con la fila 1).
+- Dirección publicada: todavía no hay. Código de la fila 1 ya en `main` (v1.0.1); falta que Claude monte el proyecto de Apps Script desde el chat (pegar `apps-script/Arranque.gs`, publicar, ejecutar `montar()`) y apunte aquí la dirección.
 - Repositorio: `fmargon780/accidentes-jorge-guillen`, rama `main`, público (solo código).
 - Para quién es: el profesorado del CEIP Jorge Guillén (comunica un accidente) y la coordinadora
   del Plan de Autoprotección, Inma (`mmarzay138@g.educaand.es`), que lo pasa a Séneca.
@@ -29,6 +29,8 @@ a Séneca (fila 3), por eso los datos se guardan con los mismos valores que usa 
   Autoprotección CEIP Jorge Guillén», documento «Accidentes - datos que pide Séneca» (copiados en
   `docs/1-PARTE-DE-ALUMNOS.md`).
 
+- 3-dic-2026: fila 1 programada: `web/index.html`, `apps-script/Servidor.gs` (`cargar`, `guardar`, `marcar`, `montar`), `apps-script/Arranque.gs`, `version.json`, pruebas en `pruebas/` (`npm test`). Para ver la página en local: `node pruebas/servir.js` (servidor simulado, datos inventados).
+
 ## 4. Reglas de código que no se pueden olvidar
 
 - Rapidez: las cuatro reglas de `CLAUDE.md`.
@@ -43,7 +45,7 @@ a Séneca (fila 3), por eso los datos se guardan con los mismos valores que usa 
 
 ## 6. Qué falta
 
-1. Fila 1: parte de alumnos y lista de la coordinadora.
+1. Montar el proyecto de Apps Script, medir tiempos y apuntar la dirección (Claude, desde el chat).
 2. Fila 2: parte de personal.
 3. Fila 3: robot que pasa los partes a Séneca.
 

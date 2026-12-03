@@ -15,8 +15,7 @@ function montar(version = '1.0.0', web = '<p>v__VERSION__</p>') {
     UrlFetchApp: { fetch: u => { pedidos.push(u.replace(/^.*\/main\//, ''));
       if (repo.caido) return { getResponseCode: () => 503, getContentText: () => '' };
       return { getResponseCode: () => 200, getContentText: () => fichero(u.replace(/^.*\/main\//, '')) }; } },
-    HtmlService: { createHtmlOutput: h => ({ html: h, setTitle() { return this; }, addMetaTag() { return this; }, setXFrameOptionsMode() { return this; } }),
-      XFrameOptionsMode: { ALLOWALL: 1 } },
+    HtmlService: { createHtmlOutput: h => ({ html: h, setTitle() { return this; }, addMetaTag() { return this; } }) },
     JSON, String, Error, Object, Array
   };
   vm.createContext(ctx);

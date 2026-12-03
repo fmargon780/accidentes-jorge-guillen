@@ -31,7 +31,7 @@ label.f{display:flex;flex-direction:column;gap:3px;font-size:13px;color:var(--mu
 label.f b,.f>b{color:var(--ink);font-weight:500;font-size:13px}
 .req::after{content:" *";color:#c0392b}
 input,select,textarea{font:inherit;font-size:15px;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:6px;padding:7px 9px;width:100%;min-height:38px}
-textarea{resize:vertical;min-height:84px}
+textarea{resize:vertical;min-height:64px}
 input:focus,select:focus,textarea:focus{outline:2px solid var(--ac);outline-offset:0;border-color:var(--ac)}
 .chips{display:flex;flex-wrap:wrap;gap:6px}
 .chip{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:6px 12px;font:inherit;font-size:14px;cursor:pointer;min-height:34px}
@@ -49,7 +49,7 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--ac);outline-offs
 .lista{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:12px}
 .filtros{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .filtros input,.filtros select{width:auto;min-width:160px}
-table{width:100%;border-collapse:collapse;font-size:14px}
+#v-partes .card{overflow-x:auto}table{width:100%;border-collapse:collapse;font-size:14px}
 th{text-align:left;font-weight:600;color:var(--mut);font-size:12px;border-bottom:1px solid var(--line);padding:6px}
 td{border-bottom:1px solid var(--line);padding:7px 6px;vertical-align:top}
 tr.sel td{background:var(--acs)}
@@ -229,7 +229,7 @@ const orden=p=>p.Fecha.split('/').reverse().join('')+p.Hora;
 const enlaceOk=u=>/^https:\/\/(drive|docs)\.google\.com\//.test(u);
 function pintar(){const q=$('buscar').value.toLowerCase(),e=$('festado').value;
  const l=partes.filter(p=>(!q||(p['Alumno o alumna']+' '+p.Unidad).toLowerCase().includes(q))&&(!e||p.Estado===e)).sort((a,b)=>orden(b).localeCompare(orden(a)));
- $('cuenta').textContent=l.length+' partes · '+partes.filter(p=>p.Estado===PEND).length+' por grabar';
+ $('cuenta').textContent=l.length+(l.length===1?' parte · ':' partes · ')+partes.filter(p=>p.Estado===PEND).length+' por grabar';
  $('tb').innerHTML=l.map(p=>`<tr data-n="${esc(p['Nº'])}" class="${sel===p['Nº']?'sel':''}"><td>${esc(p.Fecha)}</td><td>${esc(p['Alumno o alumna'])}</td><td>${esc(p.Unidad)}</td><td>${esc(lesionDe(p).join(', ')||'—')}</td><td>${esc(informeDe(p))}</td><td><span class="est ${p.Estado===PEND?'p':'g'}">${esc(p.Estado)}</span></td></tr>`).join('')||'<tr><td colspan="6" class="ayuda">No hay partes con ese filtro.</td></tr>';
  detalle();}
 function detalle(){const p=partes.find(x=>x['Nº']===sel);if(!p){$('det').innerHTML='<span class="ayuda">Elige un parte de la lista para ver sus datos.</span>';return}

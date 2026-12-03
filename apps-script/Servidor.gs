@@ -113,7 +113,7 @@ var Servidor = (function () {
 
   function limpiar_(q) {
     q = q || {};
-    var doc = q.doc && q.doc.datos ? { tipo: corto_(q.doc.tipo, 60), datos: String(q.doc.datos) } : null;
+    var doc = q.doc && q.doc.datos ? { nombre: corto_(q.doc.nombre, 200), tipo: corto_(q.doc.tipo, 60), datos: String(q.doc.datos) } : null;
     return {
       unidad: corto_(q.unidad, 100), curso: corto_(q.curso, 100), alumno: corto_(q.alumno, 150),
       fecha: corto_(q.fecha, 10), hora: corto_(q.hora, 5), lugar: corto_(q.lugar, 200),
@@ -126,7 +126,8 @@ var Servidor = (function () {
   }
 
   function guardarDoc_(doc, numero) {
-    var ext = TIPOS_DOC[doc.tipo];
+    var ext = TIPOS_DOC[doc.tipo] || (!doc.tipo && /\.(pdf|jpe?g|png)$/i.test(doc.nombre || '') ? RegExp.$1.toLowerCase().replace('jpeg', 'jpg') : '');
+    if (!doc.tipo && ext) doc.tipo = ext === 'pdf' ? 'application/pdf' : 'image/' + (ext === 'jpg' ? 'jpeg' : ext);
     if (!ext) throw new Error('El informe tiene que ser un PDF o una foto.');
     if (doc.datos.length > MAX_DOC) throw new Error('El informe pesa más de 8 MB.');
     var nombre = numero.replace('/', '-') + ' informe médico.' + ext;
@@ -159,7 +160,7 @@ var Servidor = (function () {
     try {
       var ahora = new Date(), anio = fmt_(ahora, 'yyyy'), props = PropertiesService.getScriptProperties();
       var cont = parseInt(props.getProperty('CONT_' + anio) || '0', 10) + 1;
-      var numero = anio + '/' + ('00' + cont).slice(-3);
+      var numero = anio + '/' + (cont < 100 ? ('00' + cont).slice(-3) : String(cont));
       var enlace = p.doc ? guardarDoc_(p.doc, numero) : '';
       var fila = fila_(p, numero, enlace, correo, ahora);
       libro_().getSheetByName('Partes').appendRow(fila);
@@ -190,7 +191,7 @@ var Servidor = (function () {
     var partes = libro.getActiveSheet().setName('Partes');
     partes.getRange(1, 1, 1, COLS.length).setValues([COLS]).setFontWeight('bold');
     partes.setFrozenRows(1);
-    COLS_TEXTO.forEach(function (c) { partes.getRange(1, I[c] + 1, partes.getMaxRows(), 1).setNumberFormat('@'); });
+    COLS_TEXTO.forEach(function (c) { partes.getRange(1, I[c] + 1, Math.max(partes.getMaxRows(), 5000), 1).setNumberFormat('@'); });
     libro.insertSheet('Alumnado').getRange(1, 1, 1, 3).setValues([['Unidad', 'Curso (como en Séneca)', 'Alumno o alumna']]).setFontWeight('bold');
     libro.insertSheet('Coordinacion').getRange(1, 1, 3, 1).setValues([['Correo'], [COORDINADORA], [EDITOR]]).setFontWeight('bold');
     var carpeta = DriveApp.createFolder(NOMBRE_CARPETA);

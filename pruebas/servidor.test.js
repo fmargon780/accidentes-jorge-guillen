@@ -109,3 +109,11 @@ test('servidor: sin correo de cuenta no hace nada', () => {
   assert.throws(() => e.Servidor.cargar(), /con qué cuenta/);
   assert.throws(() => e.Servidor.guardar(PARTE()), /con qué cuenta/);
 });
+
+test('servidor: un informe sin tipo (algunos móviles) se acepta por la extensión', () => {
+  const e = entorno({ partes: [entorno().Servidor.COLS] });
+  const datos = Buffer.from('inventado').toString('base64');
+  e.Servidor.guardar(Object.assign(PARTE(), { informe: 'Sí', doc: { nombre: 'foto.JPG', tipo: '', datos } }));
+  assert.equal(e.archivos[0].nombre, '2026-001 informe médico.jpg');
+  assert.equal(e.archivos[0].tipo, 'image/jpeg');
+});

@@ -72,4 +72,12 @@ Y sobre cómo montarla: «He tenido malas experiencias con montar apps del modo 
 
 ## Revisión y respuestas durante el trabajo
 
-- (las apunta Claude Code, para Claude: qué ha hecho, qué no ha podido ver y sus dudas)
+- Segundo revisor (3-dic-2026, sin haber visto cómo se programó; página en local con servidor simulado, 1366×768 y 390 de ancho; `npm test` 22/22):
+  - Pestañas, campos, opciones, textos y orden de las dos columnas, obligatorios, «Falta: …» con marca roja, botones fijos, mensaje de guardado y pantalla vacía, correo arriba, «No está en la lista»: coincide.
+  - «Partes recibidos» solo para coordinación (sin pestaña ni con #partes), buscador, filtro, lista más reciente arriba, detalle en orden de Séneca, botón de estado: coincide.
+  - Rapidez: una llamada al abrir y una al guardar; `appendRow` sin releer; lista solo del curso actual: coincide.
+  - Columnas de `Partes`, coordinación y correo comprobados en el servidor, sin XSS ni fórmulas: coincide.
+  - No coincidía y está corregido (versión 1.0.1): la tabla de «Partes recibidos» desbordaba en el móvil (ahora se desplaza dentro de su tarjeta); «1 partes» (ahora «1 parte»); informe sin tipo de archivo en algunos móviles se rechazaba (ahora se acepta por la extensión); número de parte desde el 1000 (ya no repite); `ALLOWALL` quitado de `Arranque.gs`; formato de texto de fechas en 5000 filas; campo de texto de la descripción más bajo para que quepa mejor en 1366×768.
+  - Lo que hace la app y el texto no pide (se deja, pequeño): textos de ejemplo en los campos, ayuda «Súbelo aquí…» con informe Sí, tope de 8 MB, versión abajo a la derecha (la pide `CLAUDE.md`), el parte nuevo entra en la lista de coordinación sin recargar.
+  - Se deja como está: «M por grabar» cuenta todos los pendientes aunque haya filtro (se entiende como total del curso).
+  - No lo he podido ver: Apps Script de verdad (tiempos de 3 y 2 s, `setOwner`, `TextFinder` real, pestañas dentro del iframe, fecha y hora en español), el formulario abierto del todo en 1366×768 (con todo desplegado hay que bajar un poco). Lo mira Claude con Chrome al montar.

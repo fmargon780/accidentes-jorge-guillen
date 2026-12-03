@@ -13,8 +13,7 @@ function doGet() {
   var html = c.ficheros['web/index.html'].split('__VERSION__').join(c.version);
   return HtmlService.createHtmlOutput(html)
     .setTitle('Partes de accidente')
-    .addMetaTag('viewport', 'width=device-width, initial-scale=1')
-    .setXFrameOptionsMode(HtmlService.XFrameOptionsMode.ALLOWALL);
+    .addMetaTag('viewport', 'width=device-width, initial-scale=1');
 }
 
 // Lo que llama la página con google.script.run y lo que ejecuta Claude desde el editor.
