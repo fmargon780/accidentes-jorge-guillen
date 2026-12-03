@@ -114,3 +114,32 @@ test('página (navegador): Partes recibidos tiene Alumnado y Personal; datos de 
       assert.equal(await otra.isVisible('#v-personal'), true); assert.equal(await otra.isVisible('#t-partes'), false);
     } finally { await b.close(); srv.close(); }
   });
+
+test('página (código): textos de Séneca y orden del parte de alumnado',
+  () => {
+    const orden = ['Fecha del accidente', 'Lugar del accidente', 'Adjuntar documento', 'Descripción detallada y circunstanciada de los hechos', '¿Hay informe médico?', 'Lesiones',
+      'Asistencia recibida', 'Persona que hace la comunicación a los familiares', 'Hacer constar si se han producido desperfectos en elementos de uso habitual del alumno o alumna (gafas, audífonos, muletas, otras prótesis, etc.)', 'Otros datos', 'Qué estaba haciendo', 'Qué se hizo en el momento', 'Hora del aviso', 'Testigos'];
+    const sec = html.slice(html.indexOf('id="v-parte"'), html.indexOf('id="v-personal"'));
+    let ant = -1; orden.forEach(t => { const i = sec.indexOf('>' + t + '</'); assert.ok(i > ant, 'falta o está desordenado: ' + t); ant = i; });
+    assert.doesNotMatch(sec, /¿Recibió asistencia|Persona que avisa|Adjuntar el informe|Tipo de lesión/);
+  });
+
+test('página (navegador): lesiones solo con informe Sí; Adjuntar documento siempre; Otros datos al final',
+  { skip: playwright ? false : 'Playwright no está instalado' }, async () => {
+    const srv = crear().listen(0, '127.0.0.1'); await new Promise(r => srv.on('listening', r));
+    const b = await playwright.chromium.launch();
+    try {
+      const pg = await b.newPage({ viewport: { width: 1366, height: 768 } });
+      await pg.goto('http://127.0.0.1:' + srv.address().port + '/'); await pg.waitForFunction(() => !document.getElementById('guardar').disabled);
+      assert.equal(await pg.isVisible('#w-les'), false); assert.equal(await pg.isVisible('#doc'), true);
+      await pg.click('#inf .chip:nth-child(1)'); assert.equal(await pg.isVisible('#w-les'), true); assert.equal(await pg.isVisible('#doc'), true);
+      assert.ok(await pg.evaluate(() => document.documentElement.scrollHeight <= innerHeight), 'con lesiones tampoco hay que bajar');
+      await pg.click('[data-g=lesion] .chip:nth-child(1)');
+      for (const n of [2, 3]) {
+        await pg.click('#inf .chip:nth-child(' + n + ')');
+        assert.equal(await pg.isVisible('#w-les'), false); assert.equal(await pg.isVisible('#doc'), true);
+        assert.equal(await pg.evaluate(() => document.querySelectorAll('[data-g=lesion] .chip[aria-pressed=true]').length), 0, 'se desmarcan');
+      }
+      assert.match(await pg.textContent('#infAyuda'), /entrégaselo a la coordinadora/);
+    } finally { await b.close(); srv.close(); }
+  });

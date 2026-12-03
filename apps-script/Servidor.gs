@@ -144,7 +144,7 @@ var Servidor = (function () {
       unidad: corto_(q.unidad, 100), curso: corto_(q.curso, 100), alumno: corto_(q.alumno, 150),
       fecha: corto_(q.fecha, 10), hora: corto_(q.hora, 5), lugar: corto_(q.lugar, 200),
       haciendo: lista_(q.haciendo, HACIENDO), desc: corto_(q.desc, 5000),
-      lesion: lista_(q.lesion, LESIONES.concat(['Otras'])), lesionOtra: corto_(q.lesionOtra, 200),
+      lesion: q.informe === 'Sí' ? lista_(q.lesion, LESIONES.concat(['Otras'])) : [], lesionOtra: q.informe === 'Sí' ? corto_(q.lesionOtra, 200) : '',
       asistencia: corto_(q.asistencia, 3), quienAsis: corto_(q.quienAsis, 200), hizo: lista_(q.hizo, HIZO),
       avisa: corto_(q.avisa, 200), horaAviso: horaOk_(q.horaAviso) ? q.horaAviso : '',
       informe: corto_(q.informe, 10), testigos: corto_(q.testigos, 1000), desp: corto_(q.desp, 1000), doc: doc
@@ -154,9 +154,9 @@ var Servidor = (function () {
   function guardarDoc_(doc, numero) {
     var ext = TIPOS_DOC[doc.tipo] || (!doc.tipo && /\.(pdf|jpe?g|png)$/i.test(doc.nombre || '') ? RegExp.$1.toLowerCase().replace('jpeg', 'jpg') : '');
     if (!doc.tipo && ext) doc.tipo = ext === 'pdf' ? 'application/pdf' : 'image/' + (ext === 'jpg' ? 'jpeg' : ext);
-    if (!ext) throw new Error('El informe tiene que ser un PDF o una foto.');
-    if (doc.datos.length > MAX_DOC) throw new Error('El informe pesa más de 8 MB.');
-    var nombre = numero.replace('/', '-') + ' informe médico.' + ext;
+    if (!ext) throw new Error('El documento tiene que ser un PDF o una foto.');
+    if (doc.datos.length > MAX_DOC) throw new Error('El documento pesa más de 8 MB.');
+    var nombre = numero.replace('/', '-') + ' documento.' + ext;
     var blob = Utilities.newBlob(Utilities.base64Decode(doc.datos), doc.tipo, nombre);
     return DriveApp.getFolderById(prop_('CARPETA_ID')).createFile(blob).getUrl();
   }

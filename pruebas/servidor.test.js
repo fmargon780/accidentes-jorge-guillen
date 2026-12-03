@@ -34,7 +34,7 @@ test('servidor: guardar añade una fila con appendRow sin releer la hoja Partes'
 
 test('servidor: la fila sale en el orden de columnas de Séneca y con los valores de Séneca', () => {
   const e = entorno({ partes: [entorno().Servidor.COLS] });
-  e.Servidor.guardar(PARTE());
+  e.Servidor.guardar(Object.assign(PARTE(), { informe: 'Sí' }));
   const c = e.Servidor.COLS, f = e.libro.Partes.filas[1], v = n => f[c.indexOf(n)];
   assert.deepEqual(plano(c.slice(0, 10)), ['Nº', 'Año académico', 'Curso', 'Unidad', 'Alumno o alumna', 'Fecha', 'Hora', 'Lugar', 'Adjuntar documento', 'Descripción detallada y circunstanciada de los hechos']);
   assert.deepEqual(plano(c.slice(10, 18)), ['Contusiones', 'Quemaduras', 'Asfixias', 'Fracturas', 'Hemorragias', 'Intoxicaciones', 'Nasal', 'Otras']);
@@ -83,7 +83,7 @@ test('servidor: el informe adjunto va en la misma llamada y su enlace queda en l
   const pdf = Buffer.from('%PDF-1.4 inventado').toString('base64');
   e.Servidor.guardar(Object.assign(PARTE(), { informe: 'Sí', doc: { nombre: 'x.pdf', tipo: 'application/pdf', datos: pdf } }));
   assert.equal(e.archivos.length, 1);
-  assert.equal(e.archivos[0].nombre, '2026-001 informe médico.pdf');
+  assert.equal(e.archivos[0].nombre, '2026-001 documento.pdf');
   const c = e.Servidor.COLS;
   assert.match(e.libro.Partes.filas[1][c.indexOf('Adjuntar documento')], /^https:\/\/drive\.google\.com\//);
   assert.throws(() => e.Servidor.guardar(Object.assign(PARTE(), { doc: { tipo: 'text/html', datos: 'eA==' } })), /PDF o una foto/);
@@ -114,6 +114,17 @@ test('servidor: un informe sin tipo (algunos móviles) se acepta por la extensi�
   const e = entorno({ partes: [entorno().Servidor.COLS] });
   const datos = Buffer.from('inventado').toString('base64');
   e.Servidor.guardar(Object.assign(PARTE(), { informe: 'Sí', doc: { nombre: 'foto.JPG', tipo: '', datos } }));
-  assert.equal(e.archivos[0].nombre, '2026-001 informe médico.jpg');
+  assert.equal(e.archivos[0].nombre, '2026-001 documento.jpg');
   assert.equal(e.archivos[0].tipo, 'image/jpeg');
+});
+
+test('servidor: sin informe médico «Sí» no se guardan lesiones; el documento se guarda con cualquier valor', () => {
+  const pdf = Buffer.from('%PDF-1.4 inventado').toString('base64');
+  ['No', 'Pendiente'].forEach((informe, i) => {
+    const e = entorno({ partes: [entorno().Servidor.COLS] });
+    e.Servidor.guardar(Object.assign(PARTE(), { informe, lesion: ['Contusiones', 'Otras'], lesionOtra: 'Rozadura', doc: { nombre: 'x.pdf', tipo: 'application/pdf', datos: pdf } }));
+    const c = e.Servidor.COLS, f = e.libro.Partes.filas[1], v = n => f[c.indexOf(n)];
+    assert.equal(v('Contusiones'), ''); assert.equal(v('Otras'), '');
+    assert.match(v('Adjuntar documento'), /^https:\/\/drive\.google\.com\//); assert.equal(e.archivos[0].nombre, '2026-001 documento.pdf');
+  });
 });
