@@ -7,7 +7,7 @@ Si algo deja de ser verdad, se borra. Máximo 160 líneas y 20 KB.
 
 ## 1. Lo básico
 
-- Dirección publicada: https://script.google.com/a/macros/g.educaand.es/s/AKfycbzufOSog6RZ8-axadVRUsHNxNkZwPv5Do7-akoZWwus_Zf8RKTMtcDaShLXMlPoRHUsGQ/exec (solo cuentas g.educaand.es). Proyecto de Apps Script «Partes de accidente - CEIP Jorge Guillén»: https://script.google.com/home/projects/14QTG6R4qAch15a6IeFLW6NTkpXmQytsm8T0McM6cxakaNN7RHui5Xe5w/edit · publicada el 3-dic-2026 (versión 1 de la implementación). Falta ejecutar `montar()`: espera a que Francisco autorice los permisos de hoja y Drive (`permisos_()` de `Arranque.gs`); después, implementación con versión nueva.
+- Dirección publicada: https://script.google.com/a/macros/g.educaand.es/s/AKfycbzufOSog6RZ8-axadVRUsHNxNkZwPv5Do7-akoZWwus_Zf8RKTMtcDaShLXMlPoRHUsGQ/exec (solo cuentas g.educaand.es). Proyecto de Apps Script «Partes de accidente - CEIP Jorge Guillén»: https://script.google.com/home/projects/14QTG6R4qAch15a6IeFLW6NTkpXmQytsm8T0McM6cxakaNN7RHui5Xe5w/edit · montada el 3-dic-2026: `montar()` ejecutado (hoja y carpeta creadas) e implementación en la versión 2. Si cambia `Arranque.gs`: pegarlo, y Implementar → Gestionar implementaciones → lápiz → Versión nueva. `permisos_()` de `Arranque.gs` existe para que Google pida los permisos de hoja y Drive; si el servidor usa un servicio nuevo de Google, hay que nombrarlo ahí y Francisco tiene que autorizar otra vez.
 - Repositorio: `fmargon780/accidentes-jorge-guillen`, rama `main`, público (solo código).
 - Para quién es: el profesorado del CEIP Jorge Guillén (comunica un accidente) y la coordinadora
   del Plan de Autoprotección, Inma (`mmarzay138@g.educaand.es`), que lo pasa a Séneca.
@@ -47,7 +47,7 @@ a Séneca (fila 3), por eso los datos se guardan con los mismos valores que usa 
 
 ## 6. Qué falta
 
-1. Montar el proyecto de Apps Script, medir tiempos y apuntar la dirección (Claude, desde el chat).
+1. Medir tiempos y guardar un parte de prueba (no se pudo el 3-dic-2026: la pestaña «Alumnado» está vacía). En el Drive de fmargon780@g.educaand.es quedó una hoja vacía de más, «Partes de accidente - datos», de un intento fallido de `montar()`: la buena es la de `HOJA_ID`.
 2. Que Inma escriba la lista del personal en la pestaña «Personal» (o fila 5).
 3. Fila 3: robot que pasa los partes a Séneca.
 
