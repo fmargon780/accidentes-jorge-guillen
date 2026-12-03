@@ -3,11 +3,12 @@
 Se lee siempre. Se actualiza sustituyendo la línea vieja, nunca añadiendo otra debajo.
 Si algo deja de ser verdad, se borra. Máximo 160 líneas y 20 KB.
 
-Última actualización: 3-dic-2026 (fila 6).
+Última actualización: 3-dic-2026 (fila 7).
 
 ## 1. Lo básico
 
-- Dirección publicada: https://script.google.com/a/macros/g.educaand.es/s/AKfycbzufOSog6RZ8-axadVRUsHNxNkZwPv5Do7-akoZWwus_Zf8RKTMtcDaShLXMlPoRHUsGQ/exec (solo cuentas g.educaand.es). Proyecto de Apps Script «Partes de accidente - CEIP Jorge Guillén»: https://script.google.com/home/projects/14QTG6R4qAch15a6IeFLW6NTkpXmQytsm8T0McM6cxakaNN7RHui5Xe5w/edit · montada el 3-dic-2026: `montar()` ejecutado (hoja y carpeta creadas) e implementación en la versión 2. Si cambia `Arranque.gs`: pegarlo, y Implementar → Gestionar implementaciones → lápiz → Versión nueva. `permisos_()` de `Arranque.gs` existe para que Google pida los permisos de hoja y Drive; si el servidor usa un servicio nuevo de Google, hay que nombrarlo ahí y Francisco tiene que autorizar otra vez.
+- Dirección publicada: https://script.google.com/a/macros/g.educaand.es/s/AKfycbzufOSog6RZ8-axadVRUsHNxNkZwPv5Do7-akoZWwus_Zf8RKTMtcDaShLXMlPoRHUsGQ/exec (solo cuentas g.educaand.es).
+- Editor del código (no es un enlace para usar la app; el Centro de mando lee solo «Dirección publicada»): proyecto de Apps Script «Partes de accidente - CEIP Jorge Guillén»: https://script.google.com/home/projects/14QTG6R4qAch15a6IeFLW6NTkpXmQytsm8T0McM6cxakaNN7RHui5Xe5w/edit · montada el 3-dic-2026: `montar()` ejecutado (hoja y carpeta creadas) e implementación en la versión 2. Si cambia `Arranque.gs`: pegarlo, y Implementar → Gestionar implementaciones → lápiz → Versión nueva. `permisos_()` de `Arranque.gs` existe para que Google pida los permisos de hoja y Drive; si el servidor usa un servicio nuevo de Google, hay que nombrarlo ahí y Francisco tiene que autorizar otra vez.
 - Repositorio: `fmargon780/accidentes-jorge-guillen`, rama `main`, público (solo código).
 - Para quién es: el profesorado del CEIP Jorge Guillén (comunica un accidente) y la coordinadora
   del Plan de Autoprotección, Inma (`mmarzay138@g.educaand.es`), que lo pasa a Séneca.
