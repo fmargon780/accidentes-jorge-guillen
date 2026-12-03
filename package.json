@@ -1,0 +1,9 @@
+{
+  "name": "accidentes-jorge-guillen",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Partes de accidente del CEIP Jorge Guillén (Google Apps Script)",
+  "scripts": {
+    "test": "node --test pruebas/*.test.js"
+  }
+}

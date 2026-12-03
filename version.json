@@ -1,0 +1,7 @@
+{
+  "version": "1.0.0",
+  "ficheros": [
+    "apps-script/Servidor.gs",
+    "web/index.html"
+  ]
+}
