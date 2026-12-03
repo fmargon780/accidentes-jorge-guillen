@@ -3,11 +3,11 @@
 Se lee siempre. Se actualiza sustituyendo la línea vieja, nunca añadiendo otra debajo.
 Si algo deja de ser verdad, se borra. Máximo 160 líneas y 20 KB.
 
-Última actualización: 3-dic-2026 (fila 2).
+Última actualización: 3-dic-2026 (montaje, fila 6).
 
 ## 1. Lo básico
 
-- Dirección publicada: todavía no hay. Código de las filas 1 y 2 ya en `main` (v1.1.0); falta que Claude monte el proyecto de Apps Script desde el chat (pegar `apps-script/Arranque.gs` —versión de la fila 2—, publicar, ejecutar `montar()`, que crea también `PartesPersonal` y `Personal`) y apunte aquí la dirección.
+- Dirección publicada: https://script.google.com/a/macros/g.educaand.es/s/AKfycbzufOSog6RZ8-axadVRUsHNxNkZwPv5Do7-akoZWwus_Zf8RKTMtcDaShLXMlPoRHUsGQ/exec (solo cuentas g.educaand.es). Proyecto de Apps Script «Partes de accidente - CEIP Jorge Guillén»: https://script.google.com/home/projects/14QTG6R4qAch15a6IeFLW6NTkpXmQytsm8T0McM6cxakaNN7RHui5Xe5w/edit · publicada el 3-dic-2026 (versión 1 de la implementación). Falta ejecutar `montar()`: espera a que Francisco autorice los permisos de hoja y Drive (`permisos_()` de `Arranque.gs`); después, implementación con versión nueva.
 - Repositorio: `fmargon780/accidentes-jorge-guillen`, rama `main`, público (solo código).
 - Para quién es: el profesorado del CEIP Jorge Guillén (comunica un accidente) y la coordinadora
   del Plan de Autoprotección, Inma (`mmarzay138@g.educaand.es`), que lo pasa a Séneca.
