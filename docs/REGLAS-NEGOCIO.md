@@ -21,3 +21,5 @@ Una línea por decisión: la decisión · la frase de quien la tomó · la fecha
 - Los textos, el orden y los campos que Séneca tiene se copian de sus pantallas; lo que Séneca no pide va aparte, al final; el aspecto no se copia · «que los de nuestra app sean idénticos en texto y comportamiento» (Francisco) · 3-dic-2026
 - Las lesiones solo se preguntan si hay informe médico, como en Séneca · Francisco eligió esa opción («1») · 3-dic-2026
 - El parte de personal guarda quién es la persona afectada aunque Séneca no lo pregunte · propuesta de Claude aceptada por Francisco · 3-dic-2026
+- Los formularios son un reflejo exacto de lo que Séneca pide, porque un robot los pasará a Séneca; ante la duda, se mira la pantalla de Séneca · «tienes que hacer un gran esfuerzo para que los formularios sean un reflejo exacto de lo que en Séneca hay que poner» (Francisco) · 3-dic-2026
+- El incidente de trabajo recoge los cuatro campos que Séneca enseña solo con «Incidente» (posibilidad de repetición, si pudo causar un accidente, si se tomaron medidas y cuáles), sin hacerlos obligatorios · propuesta de Claude aceptada por Francisco («Sí») · 3-dic-2026
