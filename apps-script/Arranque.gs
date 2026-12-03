@@ -27,8 +27,9 @@ function montar() { return servidor_().montar(); }
 // Nunca se llama. Está para que Google pida, al autorizar, los permisos que usa Servidor.gs:
 // como ese código se baja y no está pegado aquí, Google no los ve por sí solo.
 function permisos_() {
-  SpreadsheetApp.getActiveSpreadsheet();
-  DriveApp.getRootFolder();
+  SpreadsheetApp.create('x');
+  DriveApp.createFolder('x').createFile('x', 'x');
+  DriveApp.getFileById('x').setOwner('x');
   Session.getActiveUser().getEmail();
 }
 
