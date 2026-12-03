@@ -50,7 +50,7 @@ label.chk input{width:auto;min-height:0;margin:0;padding:0;flex:none}
 .msg{font-size:14px}.msg.ok{color:var(--ok)}.msg.mal{color:#c0392b}
 .oculto{display:none!important}
 .ayuda{font-size:12px;color:var(--mut)}
-#ver{position:fixed;right:10px;bottom:3px;font-size:11px;color:var(--mut);z-index:5}
+#ver{position:fixed;left:10px;bottom:3px;font-size:11px;color:var(--mut);z-index:5}
 .lista{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:12px}
 .filtros{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .filtros input,.filtros select{width:auto;min-width:160px}
@@ -218,6 +218,10 @@ const SENECA='Descripción detallada y circunstanciada de los hechos',LESIONES=[
 const PEND='Pendiente de grabar',GRAB='Grabado en Séneca',OTRO='__otro__',MAX_DOC=8e6;
 let D=null,partes=[],pers=[],sel=null,selP=null,guardando=false,vista='parte';
 
+// Botón de Soporte común (soporte-apps). Se llama al enviar un aviso, no al abrir; nunca lleva datos del alumnado ni del personal.
+const PANTALLAS={parte:'Accidente de alumno',personal:'Accidente de personal',partes:'Partes recibidos'};
+window.SOPORTE_APP={repo:'fmargon780/accidentes-jorge-guillen',version:'__VERSION__',pantalla:()=>PANTALLAS[vista],persona:()=>D&&D.correo?{correo:D.correo}:undefined};
+
 // Las únicas llamadas al servidor: abrir (cargar), guardar (alumnos o personal), marcar y completar datos. Nada más se llama mientras se rellena.
 function llamar(nombre,args,ok,mal){
  google.script.run.withSuccessHandler(ok).withFailureHandler(e=>mal(String(e&&e.message||e).replace(/^(Error|Exception): /,'')))[nombre](...args);}
@@ -380,5 +384,6 @@ llamar('cargar',[],d=>{D=d;$('quien').textContent=d.correo;
  m=>aviso('No se ha podido abrir: '+m+' Recarga la página.','mal'));
 }
 </script>
+<script async src="https://script.google.com/macros/s/AKfycbz2LFRhlvnlUjr_QZFW5cuY3ayE-wmXCCg1TdtUCNDJ6SEosNMetkZP6muz1NVwFDMXhQ/exec?boton=1&repo=fmargon780/accidentes-jorge-guillen"></script>
 </body>
 </html>

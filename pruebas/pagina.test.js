@@ -207,3 +207,29 @@ test('página (navegador): «Por parte de quién» se ve siempre, apagado hasta 
       await pg.click('#limpiar'); assert.equal(await pg.isVisible('#w-quien'), true); assert.equal(await pg.isDisabled('#quienAsis'), true);
     } finally { await b.close(); srv.close(); }
   });
+
+test('página (código): botón de Soporte con el repositorio exacto, carga aparte y sin llamadas nuevas al servidor', () => {
+  assert.match(html, /window\.SOPORTE_APP=\{repo:'fmargon780\/accidentes-jorge-guillen'/);
+  assert.match(html, /<script async src="https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec\?boton=1&repo=fmargon780\/accidentes-jorge-guillen"><\/script>/);
+  assert.doesNotMatch(html, /SOPORTE_APP[^;]*contexto/, 'sin contexto: son datos de menores');
+  assert.match(html, /#ver\{position:fixed;left:10px/, 'la versión pasa a la izquierda');
+  assert.equal((html.match(/google\.script\.run/g) || []).length, 1, 'el botón no añade llamadas al servidor');
+});
+
+test('página (navegador): pantalla() da el nombre de la pestaña abierta y persona() el correo, sin nombres de personas',
+  { skip: playwright ? false : 'Playwright no está instalado' }, async () => {
+    const srv = crear().listen(0, '127.0.0.1'); await new Promise(r => srv.on('listening', r));
+    const base = 'http://127.0.0.1:' + srv.address().port + '/';
+    const nav = await playwright.chromium.launch(); 
+    try {
+      const pg = await nav.newPage();
+      await pg.route('**/script.google.com/**', r => r.abort());
+      await pg.goto(base); await pg.waitForFunction(() => document.getElementById('guardar').disabled === false);
+      const dato = () => pg.evaluate(() => [window.SOPORTE_APP.pantalla(), window.SOPORTE_APP.persona()]);
+      assert.equal((await dato())[0], 'Accidente de alumno');
+      assert.ok((await dato())[1].correo.includes('@'));
+      await pg.evaluate(() => { location.hash = 'personal'; });
+      assert.equal((await dato())[0], 'Accidente de personal');
+      assert.equal(await pg.evaluate(() => window.__llamadas.length), 1, 'sigue habiendo una sola llamada al abrir');
+    } finally { await nav.close(); srv.close(); }
+  });
