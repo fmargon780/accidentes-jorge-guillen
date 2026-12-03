@@ -18,3 +18,6 @@ Una línea por decisión: la decisión · la frase de quien la tomó · la fecha
 - El parte de alguien de fuera del colegio se guarda en la app y no va a Séneca, hasta que se sepa si Séneca lo admite · «elegiría la opción 1 y ya veríamos más adelante» (Francisco) · 3-dic-2026
 - La persona afectada del personal se elige de una lista del personal en la hoja de Inma, escrita a mano hasta comprobar si sale de Séneca en CSV · «Es posible que la lista de personal la podamos descargar de Séneca en CSV pero es posible que no esté toda la información. Debemos comprobarlo en su momento.» (Francisco) · 3-dic-2026
 - La cuenta de cotización y la protección del personal las rellena la coordinadora en «Partes recibidos», y sin ellas no se marca como grabado · propuesta de Claude aceptada por Francisco · 3-dic-2026
+- Los textos, el orden y los campos que Séneca tiene se copian de sus pantallas; lo que Séneca no pide va aparte, al final; el aspecto no se copia · «que los de nuestra app sean idénticos en texto y comportamiento» (Francisco) · 3-dic-2026
+- Las lesiones solo se preguntan si hay informe médico, como en Séneca · Francisco eligió esa opción («1») · 3-dic-2026
+- El parte de personal guarda quién es la persona afectada aunque Séneca no lo pregunte · propuesta de Claude aceptada por Francisco · 3-dic-2026
