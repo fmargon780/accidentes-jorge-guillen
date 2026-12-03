@@ -55,4 +55,12 @@ Tener el botón de soporte igual que el resto de apps
 - Claude: abrir y guardar siguen por debajo de 3 y 2 segundos.
 
 ## Revisión y respuestas durante el trabajo
-- (las apunta Claude Code, para Claude: qué ha hecho, qué no ha podido ver y sus dudas)
+- Tarea pequeña, sin segundo revisor: comparado por la sesión con la instrucción.
+- Es el botón común, no uno propio (`soporte-apps`): coincide. Se carga con `<script async>` del buzón con `repo=fmargon780/accidentes-jorge-guillen`.
+- Sale abajo a la derecha en todas las pestañas, y no pregunta el correo (`persona()` da `D.correo`): coincide en el código; no lo he podido ver en pantalla (Claude Code no entra en la app publicada).
+- Cada aviso llega a esta cola: depende del buzón (fila 40 de `soporte-apps`, HECHA); no lo he podido ver.
+- `pantalla()` da «Accidente de alumno», «Accidente de personal» o «Partes recibidos» según la pestaña; sin `contexto`, así que no viaja ningún dato de menores: coincide (probado en navegador).
+- La versión pasa de `right:10px` a `left:10px`: coincide.
+- Rapidez: sigue habiendo una sola llamada al abrir y una al guardar; el botón no añade `google.script.run`: coincide (pruebas).
+- No lo he podido ver: tiempos reales, botón en pantalla, aviso de prueba. Para Claude con Chrome (ver «Qué mirar al terminar»).
+- No ha hecho nada que el texto no pida.
