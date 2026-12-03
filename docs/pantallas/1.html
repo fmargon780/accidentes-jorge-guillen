@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Partes de accidente</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: sobria, de oficina; una herramienta de trabajo que se usa con prisa.
+   IDEA: el impreso oficial de Séneca, ordenado en dos columnas como un parte en papel.
+   PICTURE: el propio formulario, ancho y sin desplazarse.
+   COLOUR and TYPE: blanco, tinta, un verde azulado profundo de la Junta; Inter.
+   LAYOUT: barra arriba, dos columnas que terminan juntas, botón de guardar fijo abajo. */
+:root{color-scheme:light dark;
+ --bg:light-dark(#f4f6f6,#0d1416);--card:light-dark(#fff,#15201f);--ink:light-dark(#14161a,#e8eeee);
+ --mut:light-dark(#5b6670,#9aa8ab);--line:light-dark(#d9dfe1,#2a3a3b);--ac:light-dark(#0b5d63,#4fb3ba);
+ --acs:light-dark(#e3f1f2,#123536);--warn:light-dark(#8a5a00,#f0c060);--warnbg:light-dark(#fff6e0,#2e2610);--ok:light-dark(#1d6b3a,#7fd39a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 Inter,system-ui,sans-serif;overflow-x:clip}
+.aviso{background:var(--warnbg);color:var(--warn);font-size:13px;padding:6px max(2vw,12px)}
+header{display:flex;flex-wrap:wrap;align-items:center;gap:8px 18px;padding:10px max(2vw,12px);background:var(--ac);color:#fff}
+header h1{font-size:18px;margin:0;font-weight:600}
+header .cen{opacity:.85;font-size:13px}
+nav{display:flex;gap:4px;margin-left:auto;flex-wrap:wrap}
+nav a{color:#fff;text-decoration:none;padding:8px 12px;border-radius:6px;font-size:14px;font-weight:500}
+nav a.on{background:rgba(255,255,255,.18)}
+nav a.off{opacity:.5;cursor:not-allowed}
+.quien{font-size:13px;opacity:.9}
+main{padding:12px max(2vw,12px) 80px}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;align-items:stretch}
+.card{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:12px 14px;display:flex;flex-direction:column;gap:9px}
+.card h2{font-size:13px;text-transform:none;margin:0 0 2px;color:var(--ac);font-weight:600;letter-spacing:.01em}
+.row{display:grid;gap:10px;grid-template-columns:repeat(var(--n,2),minmax(0,1fr))}
+label.f{display:flex;flex-direction:column;gap:3px;font-size:13px;color:var(--mut)}
+label.f b{color:var(--ink);font-weight:500}
+.req::after{content:" *";color:#c0392b}
+input,select,textarea{font:inherit;font-size:15px;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:6px;padding:7px 9px;width:100%;min-height:38px}
+textarea{resize:vertical;min-height:84px}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--ac);outline-offset:0;border-color:var(--ac)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:6px 12px;font:inherit;font-size:14px;cursor:pointer;min-height:34px}
+.chip[aria-pressed=true]{background:var(--ac);border-color:var(--ac);color:#fff}
+.fijo{color:var(--ink);font-size:15px;padding:7px 0}
+.err{outline:2px solid #c0392b}
+.pie{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);padding:10px max(2vw,12px);display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.btn{background:var(--ac);color:#fff;border:0;border-radius:6px;padding:10px 20px;font:inherit;font-weight:600;cursor:pointer;min-height:44px}
+.btn.sec{background:transparent;color:var(--ac);border:1px solid var(--ac)}
+.msg{font-size:14px}.msg.ok{color:var(--ok)}.msg.mal{color:#c0392b}
+.oculto{display:none!important}
+.ayuda{font-size:12px;color:var(--mut)}
+/* Lista de Inma */
+.lista{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:12px}
+.filtros{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.filtros input,.filtros select{width:auto;min-width:160px}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{text-align:left;font-weight:600;color:var(--mut);font-size:12px;border-bottom:1px solid var(--line);padding:6px}
+td{border-bottom:1px solid var(--line);padding:7px 6px;vertical-align:top}
+tr.sel td{background:var(--acs)}
+tbody tr{cursor:pointer}
+.est{display:inline-block;border-radius:999px;padding:2px 9px;font-size:12px;font-weight:600;white-space:nowrap}
+.est.p{background:var(--warnbg);color:var(--warn)}.est.g{background:var(--acs);color:var(--ac)}
+dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 12px;margin:0;font-size:14px}
+dt{color:var(--mut)}dd{margin:0}
+@media(max-width:820px){.grid,.lista{grid-template-columns:minmax(0,1fr)}.row{--n:1!important}nav{margin-left:0}}
+</style>
+</head>
+<body>
+<div class="aviso">Pantalla de prueba: datos inventados. No guarda nada; al recargar vuelve a empezar.</div>
+<header>
+  <h1>Partes de accidente</h1><span class="cen">CEIP Jorge Guillén</span>
+  <nav>
+    <a href="#parte" id="t-parte">Accidente de alumno</a>
+    <a class="off" title="Segunda tarea">Accidente de personal</a>
+    <a href="#partes" id="t-partes">Partes recibidos</a>
+  </nav>
+  <span class="quien">Ana López Ruiz · ana.lopez@g.educaand.es</span>
+</header>
+
+<main>
+<section id="v-parte">
+ <form id="f" novalidate>
+ <div class="grid">
+  <div class="card">
+   <h2>Alumno o alumna</h2>
+   <div class="row">
+    <label class="f"><b class="req">Unidad</b><select id="unidad" required><option value="">Elige la unidad</option></select></label>
+    <label class="f"><b class="req">Alumno o alumna</b><select id="alumno" required disabled><option value="">Primero, la unidad</option></select></label>
+   </div>
+   <div class="row" style="--n:3">
+    <label class="f"><b>Curso</b><span class="fijo" id="curso">—</span></label>
+    <label class="f"><b class="req">Fecha</b><input type="date" id="fecha" required></label>
+    <label class="f"><b class="req">Hora</b><input type="time" id="hora" required></label>
+   </div>
+   <div class="row">
+    <label class="f"><b class="req">Lugar del accidente</b><input id="lugar" list="lugares" placeholder="Patio, aula de 3ºA, escaleras..." required></label>
+    <datalist id="lugares"><option>Patio de Infantil</option><option>Patio de Primaria</option><option>Pista deportiva</option><option>Gimnasio</option><option>Comedor</option><option>Escaleras</option><option>Aseos</option><option>Pasillo</option></datalist>
+    <div class="f"><b style="font-size:13px;font-weight:500">Qué estaba haciendo</b>
+     <div class="chips" data-g="haciendo" data-uno="1"><button type="button" class="chip">Recreo</button><button type="button" class="chip">Educación Física</button><button type="button" class="chip">Clase</button><button type="button" class="chip">Entrada o salida</button><button type="button" class="chip">Comedor</button><button type="button" class="chip">Aula matinal</button></div></div>
+   </div>
+   <label class="f"><b class="req">Descripción detallada y circunstanciada de los hechos</b>
+    <textarea id="desc" required placeholder="Cómo ocurrió, en qué orden y qué parte del cuerpo se dañó."></textarea></label>
+   <div class="f"><b style="font-size:13px;font-weight:500">Tipo de lesión</b>
+    <div class="chips" data-g="lesion"><button type="button" class="chip">Contusiones</button><button type="button" class="chip">Quemaduras</button><button type="button" class="chip">Asfixias</button><button type="button" class="chip">Fracturas</button><button type="button" class="chip">Hemorragias</button><button type="button" class="chip">Intoxicaciones</button><button type="button" class="chip">Nasal</button><button type="button" class="chip" data-otra="lesionOtra">Otras</button></div>
+    <input id="lesionOtra" class="oculto" placeholder="Cuál"></div>
+  </div>
+
+  <div class="card">
+   <h2>Atención y familia</h2>
+   <div class="row">
+    <div class="f"><b class="req" style="font-size:13px;font-weight:500">¿Recibió asistencia?</b>
+     <div class="chips" data-g="asistencia" data-uno="1" id="asis"><button type="button" class="chip">Sí</button><button type="button" class="chip">No</button></div></div>
+    <label class="f oculto" id="w-quien"><b class="req">Por parte de quién</b><input id="quienAsis" placeholder="La tutora, el 061, centro de salud..."></label>
+   </div>
+   <div class="f"><b style="font-size:13px;font-weight:500">Qué se hizo en el momento</b>
+    <div class="chips" data-g="hizo"><button type="button" class="chip">Primeros auxilios en el colegio</button><button type="button" class="chip">Llamada al 112</button><button type="button" class="chip">Traslado a un centro sanitario</button><button type="button" class="chip">Lo recogió la familia</button><button type="button" class="chip">Volvió a clase</button></div></div>
+   <div class="row">
+    <label class="f"><b class="req">Persona que avisa a la familia</b><input id="avisa" required></label>
+    <label class="f"><b>Hora del aviso</b><input type="time" id="horaAviso"></label>
+   </div>
+   <h2 style="margin-top:4px">Informe médico</h2>
+   <div class="row">
+    <div class="f"><b class="req" style="font-size:13px;font-weight:500">¿Hay informe médico?</b>
+     <div class="chips" data-g="informe" data-uno="1" id="inf"><button type="button" class="chip">Sí</button><button type="button" class="chip">No</button><button type="button" class="chip">Pendiente</button></div>
+     <span class="ayuda" id="infAyuda"></span></div>
+    <label class="f oculto" id="w-doc"><b>Adjuntar el informe</b><input type="file" id="doc" accept=".pdf,image/*"></label>
+   </div>
+   <h2 style="margin-top:4px">Otros datos</h2>
+   <div class="row">
+    <label class="f"><b>Testigos</b><textarea id="testigos" style="min-height:62px" placeholder="Personas adultas que lo vieron"></textarea></label>
+    <label class="f"><b>Desperfectos en objetos del alumno</b><textarea id="desp" style="min-height:62px" placeholder="Gafas, audífonos, muletas, prótesis..."></textarea></label>
+   </div>
+  </div>
+ </div>
+ </form>
+</section>
+
+<section id="v-partes" class="oculto">
+ <div class="lista">
+  <div class="card">
+   <div class="filtros">
+    <input id="buscar" placeholder="Buscar alumno o unidad">
+    <select id="festado"><option value="">Todos los estados</option><option>Pendiente de grabar</option><option>Grabado en Séneca</option></select>
+    <span class="ayuda" id="cuenta"></span>
+   </div>
+   <table><thead><tr><th>Fecha</th><th>Alumno o alumna</th><th>Unidad</th><th>Lesión</th><th>Informe</th><th>Estado</th></tr></thead><tbody id="tb"></tbody></table>
+  </div>
+  <div class="card" id="det"><span class="ayuda">Elige un parte de la lista para ver sus datos.</span></div>
+ </div>
+</section>
+</main>
+
+<div class="pie" id="pie">
+ <button class="btn" id="guardar" type="button">Guardar parte</button>
+ <button class="btn sec" id="limpiar" type="button">Empezar de nuevo</button>
+ <span class="msg" id="msg"></span>
+</div>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const UNIDADES={'3 años A':['Tres Años',['Alba Moreno Gil','Bruno Sánchez Vera','Carla Ruiz Peña']],
+ '5 años A':['Cinco Años',['Dani Ortega Luna','Elena Prieto Sanz','Félix Cano Ríos']],
+ '2ºA':['2º de Educ.Prima.',['Gema Lara Toro','Hugo Navas Gil','Irene Pozo Martín']],
+ '4ºB':['4º de Educ.Prima.',['Jorge Vidal Mena','Lucía Rey Campos','Mario Gil Nieto']],
+ '6ºA':['6º de Educ.Prima.',['Nora Paz Rubio','Óscar León Vega','Paula Ríos Soto']]};
+let partes=[
+ {n:'2026/003',fecha:'2026-11-27',hora:'11:40',unidad:'4ºB',alumno:'Lucía Rey Campos',curso:'4º de Educ.Prima.',lugar:'Patio de Primaria',haciendo:['Recreo'],desc:'Corriendo tropezó con el bordillo y cayó sobre la rodilla derecha.',lesion:['Contusiones'],asistencia:'Sí',quienAsis:'La maestra de guardia',hizo:['Primeros auxilios en el colegio','Volvió a clase'],avisa:'Tutora',horaAviso:'11:55',informe:'No',testigos:'Maestra de guardia de patio',desp:'',envia:'Carmen Díaz Mora',estado:'Grabado en Séneca'},
+ {n:'2026/004',fecha:'2026-12-01',hora:'10:15',unidad:'2ºA',alumno:'Hugo Navas Gil',curso:'2º de Educ.Prima.',lugar:'Gimnasio',haciendo:['Educación Física'],desc:'Al saltar el plinto apoyó mal la muñeca izquierda.',lesion:['Contusiones','Fracturas'],asistencia:'Sí',quienAsis:'Centro de salud',hizo:['Llamada al 112','Traslado a un centro sanitario'],avisa:'Maestro de E. Física',horaAviso:'10:20',informe:'Pendiente',testigos:'Grupo de 2ºA',desp:'',envia:'Pedro Martín Ruiz',estado:'Pendiente de grabar'}];
+let sel=null,num=5;
+
+$('unidad').innerHTML+=Object.keys(UNIDADES).map(u=>`<option>${esc(u)}</option>`).join('');
+$('unidad').addEventListener('change',()=>{const u=UNIDADES[$('unidad').value];
+ $('alumno').disabled=!u;$('alumno').innerHTML=u?'<option value="">Elige</option>'+u[1].map(a=>`<option>${esc(a)}</option>`).join(''):'<option value="">Primero, la unidad</option>';
+ $('curso').textContent=u?u[0]:'—';});
+const hoy=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const ahora=()=>{const d=new Date();return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')};
+function iniciar(){ $('f').reset();$('fecha').value=hoy();$('hora').value=ahora();$('unidad').dispatchEvent(new Event('change'));
+ document.querySelectorAll('.chip').forEach(c=>c.setAttribute('aria-pressed','false'));
+ ['w-quien','w-doc','lesionOtra'].forEach(i=>$(i).classList.add('oculto'));$('infAyuda').textContent='';
+ document.querySelectorAll('.err').forEach(e=>e.classList.remove('err'));}
+const val=g=>[...document.querySelectorAll(`[data-g=${g}] .chip[aria-pressed=true]`)].map(c=>c.textContent);
+document.querySelectorAll('.chips').forEach(box=>box.addEventListener('click',e=>{const c=e.target.closest('.chip');if(!c)return;
+ const on=c.getAttribute('aria-pressed')!=='true';
+ if(box.dataset.uno)box.querySelectorAll('.chip').forEach(x=>x.setAttribute('aria-pressed','false'));
+ c.setAttribute('aria-pressed',String(on));box.classList.remove('err');
+ if(c.dataset.otra)$(c.dataset.otra).classList.toggle('oculto',!on);
+ if(box.id==='asis')$('w-quien').classList.toggle('oculto',val('asistencia')[0]!=='Sí');
+ if(box.id==='inf'){const v=val('informe')[0];$('w-doc').classList.toggle('oculto',v!=='Sí');
+  $('infAyuda').textContent=v==='Pendiente'?'Cuando lo tengas, entrégaselo a la coordinadora.':v==='Sí'?'Súbelo aquí o entrégaselo a la coordinadora.':'';}
+}));
+$('guardar').addEventListener('click',()=>{
+ document.querySelectorAll('.err').forEach(e=>e.classList.remove('err'));
+ const falta=[];
+ [['unidad','Unidad'],['alumno','Alumno'],['fecha','Fecha'],['hora','Hora'],['lugar','Lugar'],['desc','Descripción'],['avisa','Quién avisa a la familia']].forEach(([i,n])=>{if(!$(i).value.trim()){$(i).classList.add('err');falta.push(n)}});
+ if(!val('asistencia').length){$('asis').classList.add('err');falta.push('Asistencia')}
+ else if(val('asistencia')[0]==='Sí'&&!$('quienAsis').value.trim()){$('quienAsis').classList.add('err');falta.push('Por parte de quién')}
+ if(!val('informe').length){$('inf').classList.add('err');falta.push('Informe médico')}
+ if(falta.length){$('msg').className='msg mal';$('msg').textContent='Falta: '+falta.join(', ')+'.';return}
+ const lesion=val('lesion').map(l=>l==='Otras'&&$('lesionOtra').value.trim()?'Otras: '+$('lesionOtra').value.trim():l);
+ const p={n:'2026/'+String(num++).padStart(3,'0'),fecha:$('fecha').value,hora:$('hora').value,unidad:$('unidad').value,alumno:$('alumno').value,curso:$('curso').textContent,
+  lugar:$('lugar').value,haciendo:val('haciendo'),desc:$('desc').value,lesion,asistencia:val('asistencia')[0],quienAsis:$('quienAsis').value,hizo:val('hizo'),
+  avisa:$('avisa').value,horaAviso:$('horaAviso').value,informe:val('informe')[0]+($('doc').files[0]?' (adjunto: '+$('doc').files[0].name+')':''),
+  testigos:$('testigos').value,desp:$('desp').value,envia:'Ana López Ruiz',estado:'Pendiente de grabar'};
+ partes.push(p);iniciar();$('msg').className='msg ok';$('msg').textContent='Parte '+p.n+' guardado. La coordinadora ya lo tiene.';
+});
+$('f').addEventListener('input',e=>e.target.classList.remove('err'));
+$('f').addEventListener('change',e=>e.target.classList.remove('err'));
+$('limpiar').addEventListener('click',()=>{iniciar();$('msg').textContent=''});
+
+const fmt=f=>f.split('-').reverse().join('/');
+function pintar(){const q=$('buscar').value.toLowerCase(),e=$('festado').value;
+ const l=partes.filter(p=>(!q||(p.alumno+' '+p.unidad).toLowerCase().includes(q))&&(!e||p.estado===e)).sort((a,b)=>(b.fecha+b.hora).localeCompare(a.fecha+a.hora));
+ $('cuenta').textContent=l.length+' partes · '+partes.filter(p=>p.estado==='Pendiente de grabar').length+' por grabar';
+ $('tb').innerHTML=l.map(p=>`<tr data-n="${esc(p.n)}" class="${sel===p.n?'sel':''}"><td>${esc(fmt(p.fecha))}</td><td>${esc(p.alumno)}</td><td>${esc(p.unidad)}</td><td>${esc(p.lesion.join(', ')||'—')}</td><td>${esc(p.informe)}</td><td><span class="est ${p.estado==='Pendiente de grabar'?'p':'g'}">${esc(p.estado)}</span></td></tr>`).join('')||'<tr><td colspan="6" class="ayuda">No hay partes con ese filtro.</td></tr>';
+ detalle();}
+function detalle(){const p=partes.find(x=>x.n===sel);if(!p){$('det').innerHTML='<span class="ayuda">Elige un parte de la lista para ver sus datos.</span>';return}
+ const f=[['Año académico','2026-2027'],['Curso',p.curso],['Unidad',p.unidad],['Alumno/a',p.alumno],['Fecha',fmt(p.fecha)],['Hora',p.hora],['Lugar',p.lugar],['Qué hacía',p.haciendo.join(', ')],
+  ['Descripción',p.desc],['Lesión',p.lesion.join(', ')],['Asistencia',p.asistencia+(p.quienAsis?' · '+p.quienAsis:'')],['Qué se hizo',p.hizo.join(', ')],['Avisa a la familia',p.avisa+(p.horaAviso?' · '+p.horaAviso:'')],
+  ['Informe médico',p.informe],['Testigos',p.testigos],['Desperfectos',p.desp],['Lo envió',p.envia]];
+ $('det').innerHTML=`<h2>Parte ${esc(p.n)} · en el orden de Séneca</h2><dl>${f.map(([a,b])=>`<dt>${esc(a)}</dt><dd>${esc(b||'—')}</dd>`).join('')}</dl>
+  <div><button class="btn${p.estado==='Grabado en Séneca'?' sec':''}" id="marcar" type="button">${p.estado==='Grabado en Séneca'?'Volver a pendiente':'Marcar como grabado en Séneca'}</button></div>`;
+ $('marcar').addEventListener('click',()=>{p.estado=p.estado==='Grabado en Séneca'?'Pendiente de grabar':'Grabado en Séneca';pintar()});}
+$('tb').addEventListener('click',e=>{const r=e.target.closest('tr[data-n]');if(r){sel=r.dataset.n;pintar()}});
+$('buscar').addEventListener('input',pintar);$('festado').addEventListener('change',pintar);
+
+function ruta(){const v=location.hash==='#partes'?'partes':'parte';
+ $('v-parte').classList.toggle('oculto',v!=='parte');$('v-partes').classList.toggle('oculto',v!=='partes');$('pie').classList.toggle('oculto',v!=='parte');
+ $('t-parte').classList.toggle('on',v==='parte');$('t-partes').classList.toggle('on',v==='partes');if(v==='partes')pintar();}
+addEventListener('hashchange',ruta);
+iniciar();ruta();
+}
+</script>
+</body>
+</html>

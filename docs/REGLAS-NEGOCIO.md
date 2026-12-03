@@ -1,0 +1,16 @@
+# Reglas del negocio de Partes de accidente
+
+Decisiones ya tomadas. Ninguna conversación nueva las contradice sin hablarlo antes.
+Una línea por decisión: la decisión · la frase de quien la tomó · la fecha.
+
+- El parte lo rellena quien está presente en el accidente, y la coordinadora lo pasa a Séneca · «el que esté presente en el accidente lo cumplimente e Inma pueda tener la información para después crear el parte en Séneca» (Francisco) · 2-dic-2026
+- Hace falta un modelo en papel por si no hay red · «necesitaríamos un formulario en blanco en pdf por si no hay disponibilidad de red» (Francisco) · 2-dic-2026
+- También hay parte para accidentes de personal, no solo de alumnado · Francisco eligió hacerlo en la misma idea · 2-dic-2026
+- Lo que el profesorado no sabe en el momento (informe médico, cuenta de cotización, mutua) lo completa la coordinadora · propuesta de Claude aceptada por Francisco · 2-dic-2026
+- La pregunta de la descripción lleva el texto de Séneca: «Descripción detallada y circunstanciada de los hechos» · Inma, acordado con Francisco · 3-dic-2026
+- Sin títulos que repitan el nombre del alumnado · «Se repite el nombre del alumnado» (Inma) · 3-dic-2026
+- Se pregunta si hay informe médico y se puede adjuntar · «Falta si hay que añadir documento médico» (Inma) · 3-dic-2026
+- Es una app propia, no formularios de Google: pantalla ancha y profesional · «Me dio la sensación de ser formularios estéticamente muy simples y muy largos hacia abajo» (Francisco) · 3-dic-2026
+- Los datos se guardan como los pide Séneca, para que un robot los copie más adelante · «es muy probable que tengamos que construir un robot que escriba (a demanda de Inma) los datos de estos partes en Séneca» (Francisco) · 3-dic-2026
+- Apps Script con las cuatro reglas de rapidez de `CLAUDE.md` · Francisco eligió esa opción tras decir que estas apps «suelen ser muy lentas» · 3-dic-2026
+- Los datos son de la coordinadora (su hoja y su carpeta); la app se publica desde la cuenta del instituto de Francisco · Francisco, de acuerdo · 3-dic-2026

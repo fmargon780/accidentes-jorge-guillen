@@ -1,0 +1,17 @@
+# Cola de Partes de accidente
+
+Cómo se escribe una fila, qué estados hay y cómo se trabaja esta cola: `docs/METODO-COMUN.md`
+(apartado 7) y `CLAUDE.md`.
+
+## La línea para lanzar
+
+    Repositorio fmargon780/accidentes-jorge-guillen. Lee CLAUDE.md y docs/METODO-COMUN.md y haz la fila N de docs/COLA.md. Tienes mi autorización para arrancar un servidor local para el revisor, solo en local y solo para eso.
+
+## La cola
+
+| Nº | Instrucción | Estado | Notas |
+|---|---|---|---|
+| 1 | [docs/1-PARTE-DE-ALUMNOS.md](1-PARTE-DE-ALUMNOS.md) | EN DISEÑO (3-dic-2026) | «El parte de accidente de un alumno y la lista de partes de Inma» · para qué: que quien vea un accidente lo cuente en una sola pantalla y la coordinadora lo tenga ordenado como lo pide Séneca |
+| 2 | Parte de accidente o incidente de personal, con los datos de Séneca (proyecto de Claude, «Accidentes - datos que pide Séneca») y lo acordado el 2-dic-2026: quién informa, persona afectada (del colegio o de fuera), fecha, hora, dónde, trabajo habitual, tareas, descripción, testigos y observaciones; cuenta de cotización y mutua las pone la coordinadora | IDEA (3-dic-2026) | «El parte de accidente del personal» · para qué: lo mismo que la fila 1, para trabajadores. Necesita la fila 1 |
+| 3 | Robot que, cuando Inma lo pida, escribe en Séneca los partes de la app | IDEA (3-dic-2026) | «El robot que pasa los partes a Séneca» · para qué: que Inma no copie a mano cada parte. Necesita la fila 1 |
+| 4 | Conseguir de Séneca la lista del alumnado por unidad (unidad, curso, nombre) para la pestaña Alumnado de la hoja | IDEA (3-dic-2026 · paso de Inma) | te pido: preguntar en secretaría si pueden darle la lista de alumnos por unidad que saca Séneca |
