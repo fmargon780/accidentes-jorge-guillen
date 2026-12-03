@@ -18,6 +18,8 @@ function hoja(nombre, filas) {
   h.getDataRange = () => { h.llamadas.getDataRange++; return { getValues: () => { h.llamadas.getValues++; return h.filas.map(r => r.slice()); } }; };
   h.getLastRow = () => h.filas.length;
   h.getMaxRows = () => 1000;
+  h.maxCols = 26; h.getMaxColumns = () => h.maxCols;
+  h.insertColumnsAfter = (c, n) => { h.maxCols = Math.max(h.maxCols, c + n); };
   h.appendRow = f => { h.llamadas.appendRow++; h.filas.push(f.slice()); };
   h.setName = () => h; h.setFrozenRows = () => h;
   return h;

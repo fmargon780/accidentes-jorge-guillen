@@ -80,4 +80,14 @@ Parte del alumnado (ya mirado en la fila 6): casilla `Asistencia recibida`; mien
 
 ## Revisión y respuestas durante el trabajo
 
-- (las apunta Claude Code, para Claude: qué ha hecho, qué no ha podido ver y sus dudas)
+- Segundo revisor (3-dic-2026, pantalla real en 1366×768 con el servidor local simulado; `Servidor.gs` leído y probado con `npm test`, no ejecutado en Google):
+  - Personal con «Incidente»: textos, orden, Baja por defecto, casillas, «Medidas adoptadas» siempre disponible → coincide.
+  - Personal con «Accidente»: textos de hoy, sin los cuatro, al volver desaparecen y no se guardan → coincide.
+  - Ninguno de los cuatro sale en «Falta: …» ni lleva asterisco → coincide.
+  - Sin barra en 1366×768 (Accidente, Incidente y alumnado) → coincide.
+  - Partes recibidos: los cuatro datos tras «Otra mutua» y antes de la descripción, con Sí/No; en un accidente no salen → coincide.
+  - Cuenta de cotización: 12 caracteres en la página y en el servidor → coincide.
+  - Alumnado «Por parte de quién»: siempre visible, gris hasta «Sí», obligatorio con «Sí», vacío con «No» → coincide.
+  - Servidor: columnas al final, accidente sin esos datos, `montar()` añade solo cabeceras que faltan, un solo `appendRow` → coincide en lo leído; el funcionamiento real en Apps Script no lo ha podido ver.
+  - Lo que la app hacía y el texto no pide: había rediseñado Fecha/Hora/Lugar y la descripción también con «Accidente», y gris en todos los campos apagados. Corregido: con «Accidente» la pantalla es idéntica a la de antes (misma altura medida, 629 px); el reajuste de Fecha/Hora/Lugar y de la descripción solo se aplica con «Incidente», para que quepa; el gris solo afecta a «Por parte de quién».
+- Claude Code (para Claude): `montar()` hay que ejecutarlo en Apps Script para que la hoja `PartesPersonal` gane las cuatro cabeceras (si no, un incidente las añade solo al guardarse). `Arranque.gs` no cambia. Un valor de cuenta precargado de más de 12 caracteres se rechaza al guardar (la página no lo recorta).

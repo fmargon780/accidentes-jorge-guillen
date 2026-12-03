@@ -33,7 +33,10 @@ var Servidor = (function () {
   var COLS_P = ['Nº', 'Año académico', 'Persona afectada', 'Tipo', 'Fecha', 'Hora', 'Cuenta de cotización',
     'Protección de contingencias profesionales', 'Otra mutua', DESC_P, 'Del colegio', 'Empresa u organismo', 'Lugar',
     'Trabajo habitual', 'Tarea', 'Testigos', 'Observaciones', 'Lo envió', 'Enviado el', 'Estado', 'Grabado por',
-    'Grabado el', 'Datos completados por', 'Datos completados el'];
+    'Grabado el', 'Datos completados por', 'Datos completados el',
+    // Fila 8 (campos del incidente, solo con Tipo «Incidente»): al final, porque la hoja ya estaba montada.
+    'Posibilidad de repetición del incidente', 'Ha podido causar un accidente', 'Medidas para evitar su repetición', 'Medidas adoptadas'];
+  var NUEVAS_P = COLS_P.length - 4, POSIBILIDAD = ['Baja', 'Media', 'Alta'], MAX_CUENTA = 12;
   var IP = {};
   COLS_P.forEach(function (c, i) { IP[c] = i; });
   var COLS_TEXTO_P = ['Nº', 'Año académico', 'Fecha', 'Hora', 'Cuenta de cotización', 'Enviado el', 'Grabado el', 'Datos completados el'];
@@ -178,7 +181,7 @@ var Servidor = (function () {
   }
 
   // Un solo envío: bloquea, numera (un solo contador para todos los partes), construye la fila y la añade sin releer la hoja.
-  function anadir_(hoja, hacerFila) {
+  function anadir_(hoja, hacerFila, antesDeAnadir) {
     var lock = LockService.getScriptLock();
     lock.waitLock(20000);
     try {
@@ -186,7 +189,9 @@ var Servidor = (function () {
       var cont = parseInt(props.getProperty('CONT_' + anio) || '0', 10) + 1;
       var numero = anio + '/' + (cont < 100 ? ('00' + cont).slice(-3) : String(cont));
       var fila = hacerFila(numero, ahora);
-      libro_().getSheetByName(hoja).appendRow(fila);
+      var h = libro_().getSheetByName(hoja);
+      if (antesDeAnadir) antesDeAnadir(h);
+      h.appendRow(fila);
       props.setProperty('CONT_' + anio, String(cont));
       return { n: numero, fila: fila.map(function (v) { return v.replace(/^'(?=[=+\-@])/, ''); }) };
     } finally {
@@ -207,7 +212,9 @@ var Servidor = (function () {
     q = q || {};
     return { colegio: corto_(q.delColegio, 2), persona: corto_(q.persona, 150), empresa: corto_(q.empresa, 200), tipo: corto_(q.tipo, 12),
       fecha: corto_(q.fecha, 10), hora: corto_(q.hora, 5), lugar: corto_(q.lugar, 200), trabajo: corto_(q.trabajo, 200),
-      tarea: corto_(q.tarea, 500), desc: corto_(q.desc, 5000), testigos: corto_(q.testigos, 1000), obs: corto_(q.obs, 1000) };
+      tarea: corto_(q.tarea, 500), desc: corto_(q.desc, 5000), testigos: corto_(q.testigos, 1000), obs: corto_(q.obs, 1000),
+      posibilidad: corto_(q.posibilidad, 10), causar: q.causar === 'Sí' ? 'Sí' : '', evitar: q.evitar === 'Sí' ? 'Sí' : '',
+      medidas: corto_(q.medidas, 4000) };
   }
   function validarP_(p) {
     var f = [];
@@ -219,6 +226,7 @@ var Servidor = (function () {
     if (!horaOk_(p.hora)) f.push('Hora');
     if (!p.lugar) f.push('Lugar');
     if (!p.desc) f.push('Descripción');
+    if (p.tipo === 'Incidente' && POSIBILIDAD.indexOf(p.posibilidad) < 0) f.push('Posibilidad de repetición del incidente');
     return f;
   }
   function filaP_(p, numero, correo, ahora) {
@@ -229,12 +237,29 @@ var Servidor = (function () {
     pon('Empresa u organismo', p.colegio === 'No' ? p.empresa : ''); pon('Lugar', p.lugar); pon('Trabajo habitual', p.trabajo);
     pon('Tarea', p.tarea); pon('Testigos', p.testigos); pon('Observaciones', p.obs); pon('Lo envió', correo);
     pon('Enviado el', fmt_(ahora, 'dd/MM/yyyy HH:mm')); pon('Estado', p.colegio === 'No' ? FUERA : PENDIENTE);
+    if (p.tipo === 'Incidente') {      // con «Accidente» las cuatro quedan vacías, mande lo que mande la página
+      pon('Posibilidad de repetición del incidente', p.posibilidad); pon('Ha podido causar un accidente', p.causar);
+      pon('Medidas para evitar su repetición', p.evitar); pon('Medidas adoptadas', p.medidas);
+    }
     return f;
+  }
+  // Una hoja ya montada antes de la fila 8 no tiene las cuatro cabeceras del final: se añaden sin tocar nada más.
+  // Solo mira la fila 1 (nunca las filas de datos). Devuelve las cabeceras que ha añadido.
+  function cabecerasP_(hoja) {
+    var nuevas = COLS_P.slice(NUEVAS_P);
+    if (hoja.getMaxColumns && hoja.getMaxColumns() < COLS_P.length) hoja.insertColumnsAfter(hoja.getMaxColumns(), COLS_P.length - hoja.getMaxColumns());
+    var actuales = hoja.getRange(1, NUEVAS_P + 1, 1, nuevas.length).getValues()[0], puestas = [];
+    nuevas.forEach(function (c, i) {
+      if (t_(actuales[i]) === c) return;
+      hoja.getRange(1, NUEVAS_P + 1 + i, 1, 1).setValues([[c]]).setFontWeight('bold'); puestas.push(c);
+    });
+    return puestas;
   }
   function guardarPersonal(parte) {
     var correo = correo_(), p = limpiarP_(parte), falta = validarP_(p);
     if (falta.length) throw new Error('Falta: ' + falta.join(', ') + '.');
-    return anadir_('PartesPersonal', function (numero, ahora) { return filaP_(p, numero, correo, ahora); });
+    return anadir_('PartesPersonal', function (numero, ahora) { return filaP_(p, numero, correo, ahora); },
+      p.tipo === 'Incidente' ? cabecerasP_ : null);
   }
   function buscar_(hoja, numero) {
     var celda = hoja.getRange(1, 1, hoja.getLastRow(), 1).createTextFinder(String(numero)).matchEntireCell(true).findNext();
@@ -249,7 +274,9 @@ var Servidor = (function () {
     if (PROT.indexOf(proteccion) < 0) throw new Error('Elige la protección de contingencias profesionales.');
     var hoja = libro.getSheetByName('PartesPersonal'), n = buscar_(hoja, numero);
     if (leerP_(hoja, n)[IP['Del colegio']] !== 'Sí') throw new Error('Este parte no va a Séneca: no lleva datos de cotización.');
-    var c = corto_(cuenta, 60), m = corto_(otraMutua, 200), cuando = fmt_(new Date(), 'dd/MM/yyyy HH:mm');
+    var c = corto_(cuenta, 60), m = corto_(otraMutua, 200);
+    if (c.length > MAX_CUENTA) throw new Error('La cuenta de cotización no puede tener más de ' + MAX_CUENTA + ' caracteres.');
+    var cuando = fmt_(new Date(), 'dd/MM/yyyy HH:mm');
     hoja.getRange(n, IP['Cuenta de cotización'] + 1, 1, 3).setValues([[seguro_(c), proteccion, seguro_(m)]]);
     hoja.getRange(n, IP['Datos completados por'] + 1, 1, 2).setValues([[correo, cuando]]);
     if (c) PropertiesService.getScriptProperties().setProperty('ULTIMA_CUENTA', c);
@@ -294,8 +321,13 @@ var Servidor = (function () {
   function montar() {
     var props = PropertiesService.getScriptProperties();
     if (props.getProperty('HOJA_ID')) {
-      var antes = pestanasPersonal_(libro_());
-      return antes.length ? 'Ya estaba montada. Pestañas añadidas: ' + antes.join(', ') + '.' : 'Ya está montada.';
+      var libroYa = libro_(), antes = pestanasPersonal_(libroYa), avisosYa = [];
+      if (antes.indexOf('PartesPersonal') < 0) {
+        var cab = cabecerasP_(libroYa.getSheetByName('PartesPersonal'));
+        if (cab.length) avisosYa.push('Columnas añadidas a PartesPersonal: ' + cab.join(', ') + '.');
+      }
+      if (antes.length) avisosYa.unshift('Pestañas añadidas: ' + antes.join(', ') + '.');
+      return avisosYa.length ? 'Ya estaba montada. ' + avisosYa.join(' ') : 'Ya está montada.';
     }
     var libro = SpreadsheetApp.create(NOMBRE_HOJA);
     var partes = libro.getActiveSheet().setName('Partes');

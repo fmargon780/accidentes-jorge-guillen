@@ -30,7 +30,8 @@
   var COLS_P = ['Nº', 'Año académico', 'Persona afectada', 'Tipo', 'Fecha', 'Hora', 'Cuenta de cotización',
     'Protección de contingencias profesionales', 'Otra mutua', 'Descripción detallada del accidente', 'Del colegio', 'Empresa u organismo', 'Lugar',
     'Trabajo habitual', 'Tarea', 'Testigos', 'Observaciones', 'Lo envió', 'Enviado el', 'Estado', 'Grabado por', 'Grabado el',
-    'Datos completados por', 'Datos completados el'];
+    'Datos completados por', 'Datos completados el', 'Posibilidad de repetición del incidente', 'Ha podido causar un accidente',
+    'Medidas para evitar su repetición', 'Medidas adoptadas'];
   function parteP(o) { return COLS_P.map(function (c) { return o[c] || ''; }); }
   var PROT0 = 'Mutua Colaboradora de la Seguridad Social';
   var personal = [
@@ -40,6 +41,7 @@
       Estado: 'Pendiente de grabar' }),
     parteP({ 'Nº': '2026/002', 'Año académico': '2026-2027', 'Persona afectada': 'Pablo Ruiz Gil', Tipo: 'Incidente', Fecha: '02/12/2026', Hora: '14:05',
       'Descripción detallada del accidente': 'Se golpeó la cabeza con una puerta abierta.', 'Del colegio': 'Sí', Lugar: 'Pasillo', 'Trabajo habitual': 'Monitor de comedor',
+      'Posibilidad de repetición del incidente': 'Media', 'Ha podido causar un accidente': 'Sí', 'Medidas adoptadas': 'Se ha puesto un tope en la puerta.',
       'Lo envió': 'pedro.martin@g.educaand.es', Estado: 'Pendiente de grabar' }),
     parteP({ 'Nº': '2026/006', 'Año académico': '2026-2027', 'Persona afectada': 'Rosa Vega Lino', Tipo: 'Accidente', Fecha: '30/11/2026', Hora: '12:00',
       'Descripción detallada del accidente': 'Torcedura de tobillo en el patio.', 'Del colegio': 'No', 'Empresa u organismo': 'Empresa de catering inventada',
@@ -65,7 +67,9 @@
       var n = '2026/' + ('00' + siguiente++).slice(-3);
       return { n: n, fila: parteP({ 'Nº': n, 'Año académico': '2026-2027', 'Persona afectada': p.persona, Tipo: p.tipo, Fecha: p.fecha.split('-').reverse().join('/'),
         Hora: p.hora, 'Descripción detallada del accidente': p.desc, 'Del colegio': p.delColegio, 'Empresa u organismo': p.empresa, Lugar: p.lugar,
-        'Lo envió': datos.correo, Estado: p.delColegio === 'No' ? 'No va a Séneca' : 'Pendiente de grabar' }) };
+        'Lo envió': datos.correo, Estado: p.delColegio === 'No' ? 'No va a Séneca' : 'Pendiente de grabar',
+        'Posibilidad de repetición del incidente': p.posibilidad || '', 'Ha podido causar un accidente': p.causar || '',
+        'Medidas para evitar su repetición': p.evitar || '', 'Medidas adoptadas': p.medidas || '' }) };
     },
     completarPersonal: function (n, cuenta, prot, otra) { return { cuenta: cuenta, proteccion: prot, otraMutua: otra, por: datos.correo, el: '03/12/2026 12:00' }; },
     marcar: function (n, estado, lista) { return { estado: estado, grabadoPor: datos.correo, grabadoEl: '03/12/2026 12:00' }; }

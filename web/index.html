@@ -38,6 +38,11 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--ac);outline-offs
 .chip[aria-pressed=true]{background:var(--ac);border-color:var(--ac);color:#fff}
 .fijo{color:var(--ink);font-size:15px;padding:7px 0}
 .err{outline:2px solid #c0392b}
+#quienAsis:disabled{opacity:.5;cursor:not-allowed}
+.fl{display:flex;flex-direction:column;gap:9px}
+.fl.inc{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.fl.inc .row{display:contents}
+label.chk{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--ink);min-height:38px}
+label.chk input{width:auto;min-height:0;margin:0;padding:0;flex:none}
 .pie{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);padding:10px max(2vw,12px);display:flex;gap:12px;align-items:center;flex-wrap:wrap}
 .btn{background:var(--ac);color:#fff;border:0;border-radius:6px;padding:10px 20px;font:inherit;font-weight:600;cursor:pointer;min-height:44px}
 .btn.sec{background:transparent;color:var(--ac);border:1px solid var(--ac)}
@@ -108,7 +113,7 @@ dt{color:var(--mut)}dd{margin:0;overflow-wrap:anywhere}
    <div class="row">
     <div class="f"><b class="req">Asistencia recibida</b>
      <div class="chips" data-g="asistencia" data-uno="1" id="asis"><button type="button" class="chip">Sí</button><button type="button" class="chip">No</button></div></div>
-    <label class="f oculto" id="w-quien"><b class="req">Por parte de quién</b><input id="quienAsis" placeholder="La tutora, el 061, centro de salud..."></label>
+    <label class="f" id="w-quien"><b class="req">Por parte de quién</b><input id="quienAsis" placeholder="La tutora, el 061, centro de salud..." disabled></label>
    </div>
    <label class="f"><b class="req">Persona que hace la comunicación a los familiares</b><input id="avisa" required></label>
    <label class="f"><b>Hacer constar si se han producido desperfectos en elementos de uso habitual del alumno o alumna (gafas, audífonos, muletas, otras prótesis, etc.)</b><textarea id="desp" style="min-height:44px"></textarea></label>
@@ -141,16 +146,26 @@ dt{color:var(--mut)}dd{margin:0;overflow-wrap:anywhere}
    <span class="ayuda oculto" id="pw-av">Este parte se guarda en la app, pero no va a Séneca.</span>
    <div class="f"><b class="req">Tipo</b>
     <div class="chips" id="ptipo" data-g="ptipo" data-uno="1"><button type="button" class="chip">Accidente</button><button type="button" class="chip">Incidente</button></div></div>
+   <div class="fl" id="pw-fl">
    <div class="row">
-    <label class="f"><b class="req">Fecha del accidente</b><input type="date" id="pfecha"></label>
+    <label class="f"><b class="req" id="pl-fecha">Fecha del accidente</b><input type="date" id="pfecha"></label>
     <label class="f"><b class="req">Hora</b><input type="time" id="phora"></label>
    </div>
    <label class="f"><b class="req">Lugar del accidente</b><input id="plugar" list="lugares" placeholder="Patio, aula de 3ºA, escaleras..."></label>
+   </div>
    <div class="row">
     <label class="f"><b>Trabajo habitual</b><input id="ptrab" placeholder="Maestra de Primaria, monitor de comedor..."></label>
     <label class="f"><b>Qué tarea estaba haciendo</b><input id="ptarea"></label>
    </div>
-   <label class="f"><b class="req">Descripción detallada del accidente</b><textarea id="pdesc" placeholder="Cómo ocurrió, en qué orden y qué parte del cuerpo se dañó."></textarea></label>
+   <div class="oculto" id="pw-inc">
+    <div class="row" style="grid-template-columns:minmax(0,1.5fr) minmax(0,1fr) minmax(0,1.2fr)">
+     <label class="f"><b>Posibilidad de repetición del incidente</b><select id="ppos"><option>Baja</option><option>Media</option><option>Alta</option></select></label>
+     <label class="chk"><input type="checkbox" id="pcausar">¿Ha podido causar un accidente?</label>
+     <label class="chk"><input type="checkbox" id="pevitar">¿Se han tomado medidas para evitar su repetición?</label>
+    </div>
+    <label class="f"><b>Medidas adoptadas</b><textarea id="pmed" style="min-height:40px"></textarea></label>
+   </div>
+   <label class="f"><b class="req" id="pl-desc">Descripción detallada del accidente</b><textarea id="pdesc" placeholder="Cómo ocurrió, en qué orden y qué parte del cuerpo se dañó."></textarea></label>
   </div>
   <div class="card">
    <h2>Otros datos</h2>
@@ -222,7 +237,7 @@ $('unidad').addEventListener('change',cambiaUnidad);$('alumno').addEventListener
 
 function iniciar(){$('f').reset();$('fecha').value=hoy();$('hora').value=ahora();cambiaUnidad();
  $('f').querySelectorAll('.chip').forEach(c=>c.setAttribute('aria-pressed','false'));
- ['w-quien','w-les','lesionOtra'].forEach(i=>$(i).classList.add('oculto'));$('infAyuda').textContent='';
+ ['w-les','lesionOtra'].forEach(i=>$(i).classList.add('oculto'));$('infAyuda').textContent='';$('quienAsis').disabled=true;
  document.querySelectorAll('.err').forEach(e=>e.classList.remove('err'));}
 document.querySelectorAll('.chips').forEach(box=>box.addEventListener('click',e=>{const c=e.target.closest('.chip');if(!c)return;
  const on=!!box.dataset.fijo||c.getAttribute('aria-pressed')!=='true';
@@ -230,7 +245,8 @@ document.querySelectorAll('.chips').forEach(box=>box.addEventListener('click',e=
  c.setAttribute('aria-pressed',String(on));box.classList.remove('err');
  if(c.dataset.otra)$(c.dataset.otra).classList.toggle('oculto',!on);
  if(box.id==='pcole')cambiaP();if(box.id==='lst')ruta();
- if(box.id==='asis')$('w-quien').classList.toggle('oculto',val('asistencia')[0]!=='Sí');
+ if(box.id==='asis'){const si=val('asistencia')[0]==='Sí';$('quienAsis').disabled=!si;if(!si)$('quienAsis').value='';}
+ if(box.id==='ptipo')cambiaTipo();
  if(box.id==='inf'){const v=val('informe')[0];$('w-les').classList.toggle('oculto',v!=='Sí');
   if(v!=='Sí'){document.querySelectorAll('[data-g=lesion] .chip').forEach(x=>x.setAttribute('aria-pressed','false'));$('lesionOtra').classList.add('oculto');$('lesionOtra').value='';}
   $('infAyuda').textContent=v==='Pendiente'?'Cuando lo tengas, entrégaselo a la coordinadora.':'';}
@@ -269,22 +285,27 @@ function mandar(fn,p,ok,reinicio){guardando=true;$('guardar').disabled=true;avis
 function cambiaP(){const col=val('pcole')[0]!=='No',otro=$('pper').value===OTRO;
  $('pw-per').classList.toggle('oculto',!col);$('pw-nom').classList.toggle('oculto',col&&!otro);$('pw-emp').classList.toggle('oculto',col);$('pw-av').classList.toggle('oculto',col);}
 $('pper').addEventListener('change',cambiaP);
+function cambiaTipo(){const inc=val('ptipo')[0]==='Incidente';
+ $('pw-inc').classList.toggle('oculto',!inc);$('pw-fl').classList.toggle('inc',inc);$('pdesc').style.minHeight=inc?'52px':'';
+ $('pl-fecha').textContent='Fecha del '+(inc?'incidente':'accidente');$('pl-desc').textContent='Descripción detallada del '+(inc?'incidente':'accidente');
+ if(!inc){$('ppos').selectedIndex=0;$('pcausar').checked=false;$('pevitar').checked=false;$('pmed').value='';}}
 function iniciarP(){$('fp').reset();$('pfecha').value=hoy();$('phora').value=ahora();
  $('fp').querySelectorAll('.chip').forEach(c=>c.setAttribute('aria-pressed','false'));$('pcole').firstElementChild.setAttribute('aria-pressed','true');
- cambiaP();document.querySelectorAll('.err').forEach(e=>e.classList.remove('err'));}
+ cambiaP();cambiaTipo();document.querySelectorAll('.err').forEach(e=>e.classList.remove('err'));}
 function guardarP(){
  if(guardando)return;
  document.querySelectorAll('.err').forEach(e=>e.classList.remove('err'));
- const falta=[],col=val('pcole')[0]!=='No',otro=$('pper').value===OTRO,er=(i,n)=>{$(i).classList.add('err');falta.push(n)};
+ const falta=[],col=val('pcole')[0]!=='No',otro=$('pper').value===OTRO,inc=val('ptipo')[0]==='Incidente',er=(i,n)=>{$(i).classList.add('err');falta.push(n)};
  if(col&&!$('pper').value)er('pper','Persona afectada');
  if((!col||otro)&&!$('pnom').value.trim())er('pnom','Nombre y apellidos');
  if(!col&&!$('pemp').value.trim())er('pemp','Empresa u organismo');
  if(!val('ptipo').length)er('ptipo','Tipo');
- [['pfecha','Fecha del accidente'],['phora','Hora'],['plugar','Lugar'],['pdesc','Descripción']].forEach(([i,n])=>{if(!$(i).value.trim())er(i,n)});
+ [['pfecha',inc?'Fecha del incidente':'Fecha del accidente'],['phora','Hora'],['plugar','Lugar'],['pdesc','Descripción']].forEach(([i,n])=>{if(!$(i).value.trim())er(i,n)});
  if(falta.length){aviso('Falta: '+falta.join(', ')+'.','mal');return}
  mandar('guardarPersonal',{delColegio:col?'Sí':'No',persona:col&&!otro?$('pper').value:$('pnom').value,empresa:col?'':$('pemp').value,tipo:val('ptipo')[0],
   fecha:$('pfecha').value,hora:$('phora').value,lugar:$('plugar').value,trabajo:$('ptrab').value,tarea:$('ptarea').value,desc:$('pdesc').value,
-  testigos:$('ptest').value,obs:$('pobs').value},r=>{if(D.coord&&r.fila)pers.push(filaP(r.fila))},iniciarP);}
+  testigos:$('ptest').value,obs:$('pobs').value,
+  ...(inc?{posibilidad:$('ppos').value,causar:$('pcausar').checked?'Sí':'',evitar:$('pevitar').checked?'Sí':'',medidas:$('pmed').value}:{})},r=>{if(D.coord&&r.fila)pers.push(filaP(r.fila))},iniciarP);}
 
 // Partes recibidos (solo coordinación)
 const fila=r=>Object.fromEntries(D.cols.map((c,i)=>[c,r[i]]));
@@ -314,6 +335,8 @@ function detalle(){const p=partes.find(x=>x['Nº']===sel);if(!p){$('det').innerH
 $('tb').addEventListener('click',e=>{const r=e.target.closest('tr[data-n]');if(r){sel=r.dataset.n;pintar()}});
 $('buscar').addEventListener('input',pintar);$('festado').addEventListener('change',pintar);
 
+const INC=[['Posibilidad de repetición del incidente','Posibilidad de repetición del incidente'],['¿Ha podido causar un accidente?','Ha podido causar un accidente'],
+ ['¿Se han tomado medidas para evitar su repetición?','Medidas para evitar su repetición'],['Medidas adoptadas','Medidas adoptadas']];
 const PERS='Persona afectada',COTI='Cuenta de cotización',PROTC='Protección de contingencias profesionales',DESCP='Descripción detallada del accidente';
 const PROT=['Instituto Nacional de la Seguridad Social','Mutua Colaboradora de la Seguridad Social','Mutualidad General de Funcionarios Civiles del Estado (MUFACE)'];
 const filaP=r=>Object.fromEntries(D.colsPersonal.map((c,i)=>[c,r[i]]));
@@ -325,8 +348,8 @@ function pintarP(){const q=$('pbuscar').value.toLowerCase(),e=$('pestado').value
  detalleP();}
 function detalleP(){const p=pers.find(x=>x['Nº']===selP);if(!p){$('pdet').innerHTML='<span class="ayuda">Elige un parte de la lista para ver sus datos.</span>';return}
  const col=p['Del colegio']==='Sí',grab=p.Estado===GRAB,ok=!!(p[COTI]&&p[PROTC]),dl=a=>a.map(([k,v])=>`<dt>${esc(k)}</dt><dd>${esc(v||'—')}</dd>`).join('');
- const cot=col?`<dt>${COTI}</dt><dd><input id="cc" value="${esc(p[COTI]||D.ultimaCuenta)}"></dd><dt>${PROTC}</dt><dd><select id="cp"><option value="">Elige</option>${PROT.map(x=>`<option${p[PROTC]===x?' selected':''}>${esc(x)}</option>`).join('')}</select></dd><dt>Otra mutua</dt><dd><input id="cm" value="${esc(p['Otra mutua'])}"></dd>`:'';
- $('pdet').innerHTML=`<h2>Parte ${esc(p['Nº'])} · en el orden de Séneca</h2><dl>${dl([['Año académico',p['Año académico']],['Persona',p[PERS]],...(col?[]:[['Empresa u organismo',p['Empresa u organismo']]]),['Tipo',p.Tipo],['Fecha',p.Fecha],['Hora',p.Hora]])}${cot}${dl([['Descripción',p[DESCP]],['Lugar',p.Lugar],['Trabajo habitual',p['Trabajo habitual']],['Tarea',p.Tarea],['Testigos',p.Testigos],['Observaciones',p.Observaciones],['Lo envió',p['Lo envió']]])}</dl>`+(col?
+ const cot=col?`<dt>${COTI}</dt><dd><input id="cc" maxlength="12" value="${esc(p[COTI]||D.ultimaCuenta)}"></dd><dt>${PROTC}</dt><dd><select id="cp"><option value="">Elige</option>${PROT.map(x=>`<option${p[PROTC]===x?' selected':''}>${esc(x)}</option>`).join('')}</select></dd><dt>Otra mutua</dt><dd><input id="cm" value="${esc(p['Otra mutua'])}"></dd>`:'';
+ $('pdet').innerHTML=`<h2>Parte ${esc(p['Nº'])} · en el orden de Séneca</h2><dl>${dl([['Año académico',p['Año académico']],['Persona',p[PERS]],...(col?[]:[['Empresa u organismo',p['Empresa u organismo']]]),['Tipo',p.Tipo],['Fecha',p.Fecha],['Hora',p.Hora]])}${cot}${dl([...(p.Tipo==='Incidente'?INC.map(([t,c],i)=>[t,i===1||i===2?(p[c]==='Sí'?'Sí':'No'):p[c]]):[]),['Descripción',p[DESCP]],['Lugar',p.Lugar],['Trabajo habitual',p['Trabajo habitual']],['Tarea',p.Tarea],['Testigos',p.Testigos],['Observaciones',p.Observaciones],['Lo envió',p['Lo envió']]])}</dl>`+(col?
   `<div><button class="btn sec" id="gd" type="button">Guardar datos</button> <span class="ayuda" id="gdm"></span></div>
   <div><button class="btn${grab?' sec':''}" id="pmarcar" type="button"${!grab&&!ok?' disabled':''}>${grab?'Volver a pendiente':'Marcar como grabado en Séneca'}</button> <span class="ayuda" id="pmm">${!grab&&!ok?'Antes, rellena la cuenta de cotización y la protección.':''}</span></div>`:'');
  if(!col)return;

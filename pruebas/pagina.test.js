@@ -98,8 +98,11 @@ test('página (navegador): Partes recibidos tiene Alumnado y Personal; datos de 
       assert.deepEqual(await pg.$$eval('#pestado option', o => o.map(x => x.textContent)), ['Todos los estados', 'Pendiente de grabar', 'Grabado en Séneca', 'No va a Séneca']);
       await pg.fill('#pbuscar', 'marta'); assert.equal(await pg.locator('#ptb tr').count(), 1); await pg.fill('#pbuscar', '');
       await pg.click('#ptb tr[data-n="2026/002"]');
-      assert.deepEqual(await pg.$$eval('#pdet dt', d => d.map(x => x.textContent).slice(0, 9)),
-        ['Año académico', 'Persona', 'Tipo', 'Fecha', 'Hora', 'Cuenta de cotización', 'Protección de contingencias profesionales', 'Otra mutua', 'Descripción']);
+      assert.deepEqual(await pg.$$eval('#pdet dt', d => d.map(x => x.textContent).slice(0, 13)),
+        ['Año académico', 'Persona', 'Tipo', 'Fecha', 'Hora', 'Cuenta de cotización', 'Protección de contingencias profesionales', 'Otra mutua',
+          'Posibilidad de repetición del incidente', '¿Ha podido causar un accidente?', '¿Se han tomado medidas para evitar su repetición?', 'Medidas adoptadas', 'Descripción']);
+      assert.deepEqual(await pg.$$eval('#pdet dd', d => d.map(x => x.textContent).slice(8, 12)), ['Media', 'Sí', 'No', 'Se ha puesto un tope en la puerta.']);
+      assert.equal(await pg.getAttribute('#cc', 'maxlength'), '12');
       assert.equal(await pg.inputValue('#cc'), '41/123456/78', 'sale la última cuenta guardada');
       assert.equal(await pg.isDisabled('#pmarcar'), true); assert.match(await pg.textContent('#pmm'), /^Antes, rellena la cuenta de cotización y la protección\.$/);
       await pg.click('#gd'); assert.match(await pg.textContent('#gdm'), /Elige la protección/);
@@ -108,6 +111,8 @@ test('página (navegador): Partes recibidos tiene Alumnado y Personal; datos de 
       await pg.click('#pmarcar'); await pg.waitForFunction(() => document.getElementById('pmarcar').textContent === 'Volver a pendiente');
       assert.deepEqual(await pg.evaluate(() => window.__llamadas), ['cargar', 'completarPersonal', 'marcar']);
       assert.equal(await pg.textContent('#pcuenta'), '3 partes · 1 por grabar');
+      await pg.click('#ptb tr[data-n="2026/001"]');
+      assert.equal(await pg.locator('#pdet dt', { hasText: 'Posibilidad de repetición' }).count(), 0, 'un accidente no lleva los cuatro datos');
       await pg.click('#ptb tr[data-n="2026/006"]');
       assert.equal(await pg.locator('#cc').count(), 0, 'los de fuera no tienen datos de cotización'); assert.equal(await pg.locator('#pmarcar').count(), 0);
       const otra = await b.newPage(); await otra.goto(base + '?coord=0#personal'); await listo(otra);
@@ -141,5 +146,64 @@ test('página (navegador): lesiones solo con informe Sí; Adjuntar documento sie
         assert.equal(await pg.evaluate(() => document.querySelectorAll('[data-g=lesion] .chip[aria-pressed=true]').length), 0, 'se desmarcan');
       }
       assert.match(await pg.textContent('#infAyuda'), /entrégaselo a la coordinadora/);
+    } finally { await b.close(); srv.close(); }
+  });
+
+test('página (navegador): parte de personal con Incidente: textos, cuatro campos en orden, sin barra y sin guardar al volver a Accidente',
+  { skip: playwright ? false : 'Playwright no está instalado' }, async () => {
+    const srv = crear().listen(0, '127.0.0.1'); await new Promise(r => srv.on('listening', r));
+    const b = await playwright.chromium.launch();
+    try {
+      const pg = await b.newPage({ viewport: { width: 1366, height: 768 } });
+      await pg.goto('http://127.0.0.1:' + srv.address().port + '/#personal'); await pg.waitForFunction(() => !document.getElementById('guardar').disabled);
+      assert.equal(await pg.isVisible('#pw-inc'), false);
+      assert.equal(await pg.textContent('#pl-fecha'), 'Fecha del accidente'); assert.equal(await pg.textContent('#pl-desc'), 'Descripción detallada del accidente');
+      await pg.click('#ptipo .chip:nth-child(2)');
+      assert.equal(await pg.isVisible('#pw-inc'), true);
+      assert.equal(await pg.textContent('#pl-fecha'), 'Fecha del incidente'); assert.equal(await pg.textContent('#pl-desc'), 'Descripción detallada del incidente');
+      assert.deepEqual(await pg.$$eval('#pw-inc b, #pw-inc label.chk', e => e.map(x => x.textContent.trim())),
+        ['Posibilidad de repetición del incidente', '¿Ha podido causar un accidente?', '¿Se han tomado medidas para evitar su repetición?', 'Medidas adoptadas']);
+      assert.deepEqual(await pg.$$eval('#ppos option', o => o.map(x => x.textContent)), ['Baja', 'Media', 'Alta']); assert.equal(await pg.inputValue('#ppos'), 'Baja');
+      assert.equal(await pg.getAttribute('#pcausar', 'type'), 'checkbox'); assert.equal(await pg.getAttribute('#pevitar', 'type'), 'checkbox');
+      const y = id => pg.evaluate(i => document.getElementById(i).getBoundingClientRect().top, id);
+      assert.ok(await y('ppos') < await y('pmed') && await y('pmed') < await y('pdesc'), 'los campos van antes de la descripción');
+      assert.ok(await pg.evaluate(() => document.documentElement.scrollHeight <= innerHeight), 'con Incidente tampoco hay que bajar en 1366×768');
+      await pg.click('#guardar'); assert.equal(await pg.textContent('#msg'), 'Falta: Persona afectada, Lugar, Descripción.', 'los cuatro no son obligatorios');
+      await pg.selectOption('#ppos', 'Alta'); await pg.check('#pcausar'); await pg.fill('#pmed', 'Tope en la puerta.');
+      await pg.click('#ptipo .chip:nth-child(1)');
+      assert.equal(await pg.isVisible('#pw-inc'), false); assert.equal(await pg.textContent('#pl-fecha'), 'Fecha del accidente');
+      await pg.selectOption('#pper', 'Pablo Ruiz Gil'); await pg.fill('#plugar', 'Pasillo'); await pg.fill('#pdesc', 'Se golpeó.');
+      await pg.click('#guardar'); await pg.waitForFunction(() => document.getElementById('msg').textContent.includes('guardado'));
+      const g = (await pg.evaluate(() => window.__guardados))[0];
+      assert.equal(g.tipo, 'Accidente'); ['posibilidad', 'causar', 'evitar', 'medidas'].forEach(k => assert.equal(g[k], undefined, k));
+      await pg.click('#ptipo .chip:nth-child(2)');
+      assert.equal(await pg.inputValue('#ppos'), 'Baja'); assert.equal(await pg.isChecked('#pcausar'), false); assert.equal(await pg.inputValue('#pmed'), '');
+      await pg.selectOption('#pper', 'Pablo Ruiz Gil'); await pg.fill('#plugar', 'Pasillo'); await pg.fill('#pdesc', 'Puerta abierta.');
+      await pg.selectOption('#ppos', 'Media'); await pg.check('#pevitar'); await pg.fill('#pmed', 'Tope.');
+      await pg.click('#guardar'); await pg.waitForFunction(() => window.__guardados.length === 2 && document.getElementById('msg').textContent.includes('guardado'));
+      const h = (await pg.evaluate(() => window.__guardados))[1];
+      assert.deepEqual({ t: h.tipo, a: h.posibilidad, b: h.causar, c: h.evitar, d: h.medidas }, { t: 'Incidente', a: 'Media', b: '', c: 'Sí', d: 'Tope.' });
+      assert.deepEqual(await pg.evaluate(() => window.__llamadas), ['cargar', 'guardarPersonal', 'guardarPersonal']);
+    } finally { await b.close(); srv.close(); }
+  });
+
+test('página (navegador): «Por parte de quién» se ve siempre, apagado hasta Asistencia Sí, y se vacía con No',
+  { skip: playwright ? false : 'Playwright no está instalado' }, async () => {
+    const srv = crear().listen(0, '127.0.0.1'); await new Promise(r => srv.on('listening', r));
+    const b = await playwright.chromium.launch();
+    try {
+      const pg = await b.newPage({ viewport: { width: 1366, height: 768 } });
+      await pg.goto('http://127.0.0.1:' + srv.address().port + '/'); await pg.waitForFunction(() => !document.getElementById('guardar').disabled);
+      assert.equal(await pg.isVisible('#w-quien'), true); assert.equal(await pg.isDisabled('#quienAsis'), true);
+      assert.ok(await pg.evaluate(() => document.documentElement.scrollHeight <= innerHeight), 'sin barra en 1366×768');
+      const y = s => pg.evaluate(q => document.querySelector(q).getBoundingClientRect().top, s);
+      await pg.click('#asis .chip:nth-child(1)');
+      assert.equal(await pg.isDisabled('#quienAsis'), false); await pg.fill('#quienAsis', 'La tutora');
+      await pg.click('#guardar'); assert.match(await pg.textContent('#msg'), /^Falta: .*Informe médico\.$/);
+      await pg.click('#asis .chip:nth-child(2)');
+      assert.equal(await pg.isDisabled('#quienAsis'), true); assert.equal(await pg.inputValue('#quienAsis'), '');
+      await pg.click('#asis .chip:nth-child(1)'); await pg.click('#guardar');
+      assert.match(await pg.textContent('#msg'), /Por parte de quién/, 'con Sí es obligatorio');
+      await pg.click('#limpiar'); assert.equal(await pg.isVisible('#w-quien'), true); assert.equal(await pg.isDisabled('#quienAsis'), true);
     } finally { await b.close(); srv.close(); }
   });

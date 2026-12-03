@@ -41,7 +41,8 @@ test('personal: la fila sale en el orden de Séneca y con sus valores', () => {
   assert.deepEqual(plano(c.slice(0, 10)), ['Nº', 'Año académico', 'Persona afectada', 'Tipo', 'Fecha', 'Hora', 'Cuenta de cotización',
     'Protección de contingencias profesionales', 'Otra mutua', 'Descripción detallada del accidente']);
   assert.deepEqual(plano(c.slice(10)), ['Del colegio', 'Empresa u organismo', 'Lugar', 'Trabajo habitual', 'Tarea', 'Testigos', 'Observaciones',
-    'Lo envió', 'Enviado el', 'Estado', 'Grabado por', 'Grabado el', 'Datos completados por', 'Datos completados el']);
+    'Lo envió', 'Enviado el', 'Estado', 'Grabado por', 'Grabado el', 'Datos completados por', 'Datos completados el',
+    'Posibilidad de repetición del incidente', 'Ha podido causar un accidente', 'Medidas para evitar su repetición', 'Medidas adoptadas']);
   assert.equal(f.length, c.length);
   assert.equal(v('Año académico'), '2026-2027'); assert.equal(v('Fecha'), '03/12/2026'); assert.equal(v('Hora'), '09:40');
   assert.equal(v('Tipo'), 'Accidente'); assert.equal(v('Del colegio'), 'Sí'); assert.equal(v('Estado'), 'Pendiente de grabar');
@@ -142,4 +143,80 @@ test('personal: montar() sobre una hoja ya montada añade las dos pestañas sin 
   assert.deepEqual(plano(e.libro.Personal.filas[0]), ['Nombre (como en Séneca)']);
   assert.equal(e.libro.PartesPersonal.formatos.length, 8, 'fechas, horas y cuenta como texto');
   assert.equal(e.Servidor.montar(), 'Ya está montada.');
+});
+
+// ---- Fila 8: campos del incidente (datos inventados) ----
+const INC = () => Object.assign(PARTE_P(), { tipo: 'Incidente', posibilidad: 'Media', causar: 'Sí', evitar: 'Sí', medidas: 'Se ha puesto un tope.' });
+const NUEVAS = ['Posibilidad de repetición del incidente', 'Ha podido causar un accidente', 'Medidas para evitar su repetición', 'Medidas adoptadas'];
+
+test('incidente: los cuatro campos se guardan en sus columnas, al final de la hoja', () => {
+  const e = entorno({ partesPersonal: [cabP()] });
+  e.Servidor.guardarPersonal(INC());
+  const c = e.Servidor.COLS_P, f = e.libro.PartesPersonal.filas[1];
+  assert.deepEqual(plano(c.slice(-4)), NUEVAS); assert.equal(c.indexOf(NUEVAS[0]), 24);
+  assert.deepEqual(plano(NUEVAS.map(n => f[c.indexOf(n)])), ['Media', 'Sí', 'Sí', 'Se ha puesto un tope.']);
+  assert.equal(f[c.indexOf('Tipo')], 'Incidente'); assert.equal(f.length, c.length);
+});
+
+test('incidente: sin casillas ni medidas se guarda igual (no son obligatorios) y las casillas solo valen «Sí»', () => {
+  const e = entorno({ partesPersonal: [cabP()] });
+  e.Servidor.guardarPersonal(Object.assign(INC(), { causar: '', evitar: 'quizá', medidas: '' }));
+  const c = e.Servidor.COLS_P, f = e.libro.PartesPersonal.filas[1];
+  assert.deepEqual(plano(NUEVAS.map(n => f[c.indexOf(n)])), ['Media', '', '', '']);
+});
+
+test('accidente: los cuatro campos quedan vacíos aunque la página los mande', () => {
+  const e = entorno({ partesPersonal: [cabP()] });
+  e.Servidor.guardarPersonal(Object.assign(INC(), { tipo: 'Accidente' }));
+  const c = e.Servidor.COLS_P, f = e.libro.PartesPersonal.filas[1];
+  assert.deepEqual(plano(NUEVAS.map(n => f[c.indexOf(n)])), ['', '', '', '']);
+  assert.equal(e.libro.PartesPersonal.llamadas.getValues, 0, 'un accidente no lee nada de la hoja');
+});
+
+test('incidente: la posibilidad tiene que ser Baja, Media o Alta; las medidas se cortan en 4000', () => {
+  const e = entorno({ partesPersonal: [cabP()] });
+  ['', 'Muy alta', 'baja'].forEach(v => assert.throws(() => e.Servidor.guardarPersonal(Object.assign(INC(), { posibilidad: v })), /Posibilidad de repetición/));
+  assert.equal(e.libro.PartesPersonal.llamadas.appendRow, 0);
+  ['Baja', 'Alta'].forEach(v => assert.doesNotThrow(() => e.Servidor.guardarPersonal(Object.assign(INC(), { posibilidad: v }))));
+  e.Servidor.guardarPersonal(Object.assign(INC(), { medidas: 'x'.repeat(5000) }));
+  assert.equal(e.libro.PartesPersonal.filas[3][e.Servidor.COLS_P.indexOf('Medidas adoptadas')].length, 4000);
+});
+
+test('incidente: guardar es un solo envío; solo mira las cabeceras de la fila 1, nunca las filas de datos', () => {
+  const e = entorno({ partesPersonal: [cabP()] });
+  e.Servidor.guardarPersonal(INC());
+  const h = e.libro.PartesPersonal;
+  assert.equal(h.llamadas.appendRow, 1); assert.equal(h.llamadas.getDataRange, 0);
+  assert.ok(h.llamadas.getValues <= 1, 'como mucho la fila de cabeceras');
+  assert.equal(e.libro.Personal.llamadas.getValues, 0);
+});
+
+test('incidente: hoja antigua (24 columnas): montar() añade las cuatro cabeceras al final sin tocar lo demás', () => {
+  const vieja = cabP().slice(0, 24), dato = vieja.map((_, i) => 'x' + i);
+  const e = entorno({ partesPersonal: [vieja, dato] });
+  const antes = JSON.stringify(e.libro.PartesPersonal.filas.map(f => f.slice(0, 24)));
+  assert.match(e.Servidor.montar(), /Columnas añadidas a PartesPersonal: Posibilidad de repetición del incidente, Ha podido causar un accidente, Medidas para evitar su repetición, Medidas adoptadas\./);
+  assert.deepEqual(plano(e.libro.PartesPersonal.filas[0]), plano(e.Servidor.COLS_P));
+  assert.equal(JSON.stringify(e.libro.PartesPersonal.filas.map(f => f.slice(0, 24))), antes);
+  assert.equal(e.libro.PartesPersonal.maxCols, 28, 'la hoja tiene sitio para las 28 columnas');
+  assert.equal(e.Servidor.montar(), 'Ya está montada.', 'la segunda vez no hay nada que añadir');
+});
+
+test('incidente: con la hoja antigua y sin montar(), guardar un incidente añade las cabeceras antes de la fila', () => {
+  const e = entorno({ partesPersonal: [cabP().slice(0, 24)] });
+  e.Servidor.guardarPersonal(INC());
+  const h = e.libro.PartesPersonal;
+  assert.deepEqual(plano(h.filas[0]), plano(e.Servidor.COLS_P));
+  assert.equal(h.filas[1][e.Servidor.COLS_P.indexOf('Medidas adoptadas')], 'Se ha puesto un tope.');
+  assert.equal(h.llamadas.appendRow, 1);
+  e.Servidor.guardarPersonal(INC());
+  assert.deepEqual(plano(h.filas[0]), plano(e.Servidor.COLS_P), 'la segunda vez no las repite');
+});
+
+test('cuenta de cotización: más de 12 caracteres se rechaza; 12 vale', () => {
+  const { e, f, c } = conParte();
+  assert.throws(() => e.Servidor.completarPersonal('2026/001', '41/1234567/890', PROT, ''), /más de 12 caracteres/);
+  assert.equal(f()[c.indexOf('Cuenta de cotización')], ''); assert.equal(e.props.ULTIMA_CUENTA, undefined);
+  assert.throws(() => e.Servidor.completarPersonal('2026/001', '41/123456/789', PROT, ''), /más de 12 caracteres/, '13 caracteres');
+  assert.equal(e.Servidor.completarPersonal('2026/001', '41/123456/78', PROT, '').cuenta, '41/123456/78');
 });

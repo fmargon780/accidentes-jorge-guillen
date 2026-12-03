@@ -3,7 +3,7 @@
 Se lee siempre. Se actualiza sustituyendo la línea vieja, nunca añadiendo otra debajo.
 Si algo deja de ser verdad, se borra. Máximo 160 líneas y 20 KB.
 
-Última actualización: 3-dic-2026 (fila 7).
+Última actualización: 3-dic-2026 (fila 8).
 
 ## 1. Lo básico
 
@@ -36,6 +36,8 @@ a Séneca (fila 3), por eso los datos se guardan con los mismos valores que usa 
 
 - 3-dic-2026: fila 6 (v1.2.0): el parte de alumnado usa los textos y el orden de Séneca; «Adjuntar documento» siempre; las lesiones solo salen y se guardan con informe médico Sí; «Otros datos» al final. `Arranque.gs` no cambia.
 
+- 3-dic-2026: fila 8 (v1.3.0): parte de personal con «Incidente» lleva posibilidad de repetición, ¿pudo causar un accidente?, ¿medidas?, medidas adoptadas (4 columnas nuevas al final de `PartesPersonal`; `montar()` las añade); se ven en Partes recibidos; cuenta de cotización máx. 12; «Por parte de quién» siempre visible (gris hasta asistencia Sí). `Arranque.gs` no cambia.
+
 ## 4. Reglas de código que no se pueden olvidar
 
 - Rapidez: las cuatro reglas de `CLAUDE.md`.
@@ -50,7 +52,7 @@ a Séneca (fila 3), por eso los datos se guardan con los mismos valores que usa 
 
 ## 6. Qué falta
 
-1. Medir tiempos y guardar un parte de prueba (no se pudo el 3-dic-2026: la pestaña «Alumnado» está vacía). En el Drive de fmargon780@g.educaand.es quedó una hoja vacía de más, «Partes de accidente - datos», de un intento fallido de `montar()`: la buena es la de `HOJA_ID`.
+1. Ejecutar `montar()` (cabeceras de la fila 8) y medir tiempos y guardar un parte de prueba (no se pudo el 3-dic-2026: la pestaña «Alumnado» está vacía). En el Drive de fmargon780@g.educaand.es quedó una hoja vacía de más, «Partes de accidente - datos», de un intento fallido de `montar()`: la buena es la de `HOJA_ID`.
 2. Que Inma escriba la lista del personal en la pestaña «Personal» (o fila 5).
 3. Fila 3: robot que pasa los partes a Séneca.
 
