@@ -24,6 +24,14 @@ function guardarPersonal(parte) { return servidor_().guardarPersonal(parte); }
 function completarPersonal(numero, cuenta, proteccion, otraMutua) { return servidor_().completarPersonal(numero, cuenta, proteccion, otraMutua); }
 function montar() { return servidor_().montar(); }
 
+// Nunca se llama. Está para que Google pida, al autorizar, los permisos que usa Servidor.gs:
+// como ese código se baja y no está pegado aquí, Google no los ve por sí solo.
+function permisos_() {
+  SpreadsheetApp.getActiveSpreadsheet();
+  DriveApp.getRootFolder();
+  Session.getActiveUser().getEmail();
+}
+
 function servidor_() {
   var c = codigo_();
   if (memo_.version !== c.version) {
