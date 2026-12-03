@@ -37,7 +37,7 @@ function entorno(opciones = {}) {
     libro.Personal = hoja('Personal', opciones.personal || [['Nombre (como en Séneca)'], ['Persona Inventada Uno'], ['Persona Inventada Dos']]);
   }
   const props = Object.assign({ HOJA_ID: 'hoja1', CARPETA_ID: 'carpeta1' }, opciones.props || {});
-  const archivos = [];
+  const archivos = [], cacheBoton = {}, descargas = [];
   const ahora = opciones.ahora || new Date(2026, 11, 3, 12, 30);
   const RealDate = Date;
   class FechaFija extends RealDate { constructor(...a) { if (a.length) super(...a); else super(+ahora); } static now() { return +ahora; } }
@@ -52,11 +52,14 @@ function entorno(opciones = {}) {
     },
     SpreadsheetApp: { openById: () => ({ getSheetByName: n => libro[n] || null, insertSheet: n => (libro[n] = hoja(n, [])) }) },
     DriveApp: { getFolderById: () => ({ createFile: b => { archivos.push(b); return { getUrl: () => 'https://drive.google.com/file/d/inventado/view' }; } }) },
-    Logger: { log() {} }
+    Logger: { log() {} },
+    CacheService: { getScriptCache: () => ({ get: k => cacheBoton[k] ?? null, put: (k, v) => { cacheBoton[k] = v; } }) },
+    UrlFetchApp: { fetch: (url, o) => { descargas.push({ url, o }); if (opciones.boton === 'falla') throw new Error('sin red');
+      return { getResponseCode: () => opciones.boton === '404' ? 404 : 200, getContentText: () => opciones.boton === 'raro' ? '<html>entra</html>' : 'window.SOPORTE_AJUSTES={};/*botón*/' }; } }
   };
   vm.createContext(ctx);
   vm.runInContext(leer('apps-script/Servidor.gs'), ctx, { filename: 'Servidor.gs' });
-  return { Servidor: vm.runInContext('Servidor', ctx), libro, props, archivos, ctx };
+  return { Servidor: vm.runInContext('Servidor', ctx), libro, props, archivos, ctx, descargas, cacheBoton };
 }
 
 const PARTE = () => ({ unidad: '4ºB', curso: '4º de Educ.Prima.', alumno: 'Alumna Inventada Uno', fecha: '2026-12-03', hora: '10:15',

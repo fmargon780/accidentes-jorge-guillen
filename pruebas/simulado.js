@@ -21,6 +21,7 @@
       'Qué hacía': 'Educación Física', 'Qué se hizo': 'Llamada al 112', 'Informe médico': 'Sí', 'Lo envió': 'pedro.martin@g.educaand.es', Estado: 'Pendiente de grabar' })
   ];
   var datos = {
+    boton: new URLSearchParams(location.search).get('boton') === '1' ? 'window.__botonInline=1;' : '',
     correo: coord ? 'inma.inventada@g.educaand.es' : 'ana.lopez@g.educaand.es', coord: coord,
     unidades: [{ u: '3 años A', c: 'Tres Años', a: ['Alba Moreno Gil', 'Bruno Sánchez Vera', 'Carla Ruiz Peña'] },
       { u: '2ºA', c: '2º de Educ.Prima.', a: ['Gema Lara Toro', 'Hugo Navas Gil', 'Irene Pozo Martín'] },

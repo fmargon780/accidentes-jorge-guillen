@@ -3,7 +3,7 @@
 Se lee siempre. Se actualiza sustituyendo la línea vieja, nunca añadiendo otra debajo.
 Si algo deja de ser verdad, se borra. Máximo 160 líneas y 20 KB.
 
-Última actualización: 3-dic-2026 (fila 9).
+Última actualización: 3-dic-2026 (fila 9, v1.4.1).
 
 ## 1. Lo básico
 
@@ -39,6 +39,8 @@ a Séneca (fila 3), por eso los datos se guardan con los mismos valores que usa 
 - 3-dic-2026: fila 8 (v1.3.0): parte de personal con «Incidente» lleva posibilidad de repetición, ¿pudo causar un accidente?, ¿medidas?, medidas adoptadas (4 columnas nuevas al final de `PartesPersonal`; `montar()` las añade); se ven en Partes recibidos; cuenta de cotización máx. 12; «Por parte de quién» siempre visible (gris hasta asistencia Sí). `Arranque.gs` no cambia.
 
 - 3-dic-2026: fila 9 (v1.4.0): botón «Soporte» común de `soporte-apps` abajo a la derecha (`window.SOPORTE_APP` + `<script async>` del buzón en `web/index.html`; `pantalla()` = nombre de la pestaña, `persona()` = `D.correo`, sin `contexto`); la versión pasa abajo a la izquierda. `Arranque.gs` no cambia.
+
+- 3-dic-2026: fila 9 retomada (v1.4.1): el botón no salía en la app publicada; ahora `cargar()` trae `boton` (código del botón bajado por el servidor, caché 1 hora) y la página lo pone en línea; si no llega, pide el script por dirección. Pendiente de ver con Chrome.
 
 ## 4. Reglas de código que no se pueden olvidar
 

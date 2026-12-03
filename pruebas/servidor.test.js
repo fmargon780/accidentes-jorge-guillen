@@ -128,3 +128,16 @@ test('servidor: sin informe médico «Sí» no se guardan lesiones; el documento
     assert.match(v('Adjuntar documento'), /^https:\/\/drive\.google\.com\//); assert.equal(e.archivos[0].nombre, '2026-001 documento.pdf');
   });
 });
+
+test('servidor: cargar trae el código del botón de Soporte (lo baja el servidor, una vez por hora) y nunca se rompe si falla', () => {
+  const e = entorno();
+  const a = e.Servidor.cargar(), b = e.Servidor.cargar();
+  assert.match(a.boton, /SOPORTE_AJUSTES/); assert.equal(b.boton, a.boton);
+  assert.equal(e.descargas.length, 1, 'la segunda vez sale de la caché');
+  assert.match(e.descargas[0].url, /\?boton=1&repo=fmargon780\/accidentes-jorge-guillen$/);
+  for (const m of ['falla', '404', 'raro']) {
+    const x = entorno({ boton: m }), r = x.Servidor.cargar();
+    assert.equal(r.boton, '', m); assert.equal(r.correo, 'ana.inventada@g.educaand.es');
+    assert.equal(x.cacheBoton.boton_js, undefined, 'lo malo no se guarda');
+  }
+});

@@ -107,10 +107,26 @@ var Servidor = (function () {
     return h.getRange(2, 1, ult - 1, 1).getValues().map(function (f) { return t_(f[0]).trim(); }).filter(Boolean);
   }
 
+  // Código del botón «Soporte». Un navegador con la sesión del instituto no puede cargarlo desde la página
+  // (Google lo manda a la dirección «del dominio» y no devuelve el script), así que lo baja el servidor, sin
+  // cuenta, y se lo da a la página dentro de `cargar` (sin llamada nueva). Se guarda 1 hora; si falla, vale ''.
+  var BOTON_URL = 'https://script.google.com/macros/s/AKfycbz2LFRhlvnlUjr_QZFW5cuY3ayE-wmXCCg1TdtUCNDJ6SEosNMetkZP6muz1NVwFDMXhQ/exec?boton=1&repo=fmargon780/accidentes-jorge-guillen';
+  function boton_() {
+    try {
+      var cache = CacheService.getScriptCache(), js = cache.get('boton_js');
+      if (js) return js;
+      var r = UrlFetchApp.fetch(BOTON_URL, { muteHttpExceptions: true, followRedirects: true });
+      js = r.getResponseCode() === 200 ? String(r.getContentText()) : '';
+      if (js.indexOf('SOPORTE_AJUSTES') < 0 || js.length > 90000) return '';
+      cache.put('boton_js', js, 3600);
+      return js;
+    } catch (e) { return ''; }
+  }
+
   // La única llamada al abrir la página.
   function cargar() {
     var libro = libro_(), correo = correo_(), coord = esCoord_(libro, correo);
-    var r = { correo: correo, coord: coord, unidades: unidades_(libro), personal: personal_(libro) };
+    var r = { correo: correo, coord: coord, unidades: unidades_(libro), personal: personal_(libro), boton: boton_() };
     if (coord) {
       r.cols = COLS; r.partes = partesDelCurso_(libro.getSheetByName('Partes'), COLS.length);
       r.colsPersonal = COLS_P; r.partesPersonal = partesDelCurso_(libro.getSheetByName('PartesPersonal'), COLS_P.length);

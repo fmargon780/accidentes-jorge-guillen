@@ -64,3 +64,9 @@ Tener el botón de soporte igual que el resto de apps
 - Rapidez: sigue habiendo una sola llamada al abrir y una al guardar; el botón no añade `google.script.run`: coincide (pruebas).
 - No lo he podido ver: tiempos reales, botón en pantalla, aviso de prueba. Para Claude con Chrome (ver «Qué mirar al terminar»).
 - No ha hecho nada que el texto no pida.
+
+### Retomada (3-dic-2026, v1.4.1): «No aparece el botón en esta app. Tampoco en la bd alumnado»
+- Primer arreglo de este fallo. En local el botón sale con el script real del buzón (Chromium); el fallo es del entorno de Google. Causa probable (sin poder verla en la app publicada): con la sesión del instituto abierta, Google manda la dirección pública del buzón a la «del dominio» y no devuelve el script (lo mismo que la fila 7 de `soporte-apps`); por eso falla también en BD Alumnado.
+- Arreglo: `cargar()` trae ahora `boton`, el código del botón bajado por el servidor sin cuenta (`UrlFetchApp`, caché 1 hora, `''` si falla), y la página lo pone con un `<script>` en línea. Sigue siendo una sola llamada al abrir; si no llega código, se pide por dirección como antes. Lo que ve la usuaria es lo mismo. `Arranque.gs` no cambia.
+- Pruebas: 57 en verde (código del botón, caché, fallos que no rompen `cargar`, navegador con y sin código).
+- No lo he podido ver: el botón en la app publicada (Claude Code no entra) ni los tiempos. Para Claude con Chrome: botón en las tres pestañas; si sigue sin salir, mirar la consola de la página publicada.

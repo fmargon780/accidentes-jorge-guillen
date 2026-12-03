@@ -210,7 +210,9 @@ test('página (navegador): «Por parte de quién» se ve siempre, apagado hasta 
 
 test('página (código): botón de Soporte con el repositorio exacto, carga aparte y sin llamadas nuevas al servidor', () => {
   assert.match(html, /window\.SOPORTE_APP=\{repo:'fmargon780\/accidentes-jorge-guillen'/);
-  assert.match(html, /<script async src="https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec\?boton=1&repo=fmargon780\/accidentes-jorge-guillen"><\/script>/);
+  assert.match(html, /const BOTON_SRC='https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec\?boton=1&repo=fmargon780\/accidentes-jorge-guillen'/);
+  assert.match(html, /s\.async=true;s\.src=BOTON_SRC/, 'respaldo: por dirección, aparte y sin esperar');
+  assert.match(html, /d=>\{D=d;ponerBoton\(d\.boton\)/, 'el código del botón llega dentro de cargar');
   assert.doesNotMatch(html, /SOPORTE_APP[^;]*contexto/, 'sin contexto: son datos de menores');
   assert.match(html, /#ver\{position:fixed;left:10px/, 'la versión pasa a la izquierda');
   assert.equal((html.match(/google\.script\.run/g) || []).length, 1, 'el botón no añade llamadas al servidor');
@@ -231,5 +233,24 @@ test('página (navegador): pantalla() da el nombre de la pestaña abierta y pers
       await pg.evaluate(() => { location.hash = 'personal'; });
       assert.equal((await dato())[0], 'Accidente de personal');
       assert.equal(await pg.evaluate(() => window.__llamadas.length), 1, 'sigue habiendo una sola llamada al abrir');
+    } finally { await nav.close(); srv.close(); }
+  });
+
+test('página (navegador): el botón se pone con el código que da cargar; sin él, pide el script por dirección',
+  { skip: playwright ? false : 'Playwright no está instalado' }, async () => {
+    const srv = crear().listen(0, '127.0.0.1'); await new Promise(r => srv.on('listening', r));
+    const base = 'http://127.0.0.1:' + srv.address().port + '/';
+    const nav = await playwright.chromium.launch();
+    try {
+      const pg = await nav.newPage(), pedidos = [];
+      await pg.route('**/script.google.com/**', r => { pedidos.push(r.request().url()); r.abort(); });
+      await pg.goto(base + '?boton=1'); await pg.waitForFunction(() => document.getElementById('guardar').disabled === false);
+      assert.equal(await pg.evaluate(() => window.__botonInline), 1); assert.equal(pedidos.length, 0, 'no pide nada fuera');
+      const p2 = await nav.newPage(); await p2.route('**/script.google.com/**', r => { pedidos.push(r.request().url()); r.abort(); });
+      await p2.goto(base); await p2.waitForFunction(() => document.getElementById('guardar').disabled === false);
+      await p2.waitForTimeout(300);
+      assert.equal(await p2.evaluate(() => window.__botonInline), undefined); assert.equal(pedidos.length, 1);
+      assert.match(pedidos[0], /boton=1&repo=fmargon780\/accidentes-jorge-guillen/);
+      assert.equal(await pg.evaluate(() => window.__llamadas.length), 1, 'sigue una sola llamada al abrir');
     } finally { await nav.close(); srv.close(); }
   });

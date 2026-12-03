@@ -220,6 +220,9 @@ let D=null,partes=[],pers=[],sel=null,selP=null,guardando=false,vista='parte';
 
 // Botón de Soporte común (soporte-apps). Se llama al enviar un aviso, no al abrir; nunca lleva datos del alumnado ni del personal.
 const PANTALLAS={parte:'Accidente de alumno',personal:'Accidente de personal',partes:'Partes recibidos'};
+const BOTON_SRC='https://script.google.com/macros/s/AKfycbz2LFRhlvnlUjr_QZFW5cuY3ayE-wmXCCg1TdtUCNDJ6SEosNMetkZP6muz1NVwFDMXhQ/exec?boton=1&repo=fmargon780/accidentes-jorge-guillen';
+// El servidor da el código del botón dentro de `cargar`; si no lo da (o falla), se pide por dirección, aparte y sin esperar.
+function ponerBoton(js){const s=document.createElement('script');if(js)s.textContent=js;else{s.async=true;s.src=BOTON_SRC}document.body.appendChild(s)}
 window.SOPORTE_APP={repo:'fmargon780/accidentes-jorge-guillen',version:'__VERSION__',pantalla:()=>PANTALLAS[vista],persona:()=>D&&D.correo?{correo:D.correo}:undefined};
 
 // Las únicas llamadas al servidor: abrir (cargar), guardar (alumnos o personal), marcar y completar datos. Nada más se llama mientras se rellena.
@@ -376,14 +379,13 @@ function ruta(){const h=location.hash.slice(1);vista=h==='partes'&&D&&D.coord?'p
 addEventListener('hashchange',ruta);
 
 // Abrir: una sola llamada al servidor con todo lo que la página necesita.
-llamar('cargar',[],d=>{D=d;$('quien').textContent=d.correo;
+llamar('cargar',[],d=>{D=d;ponerBoton(d.boton);$('quien').textContent=d.correo;
  $('unidad').innerHTML='<option value="">'+(d.unidades.length?'Elige la unidad':'Todavía no hay unidades')+'</option>'+d.unidades.map(u=>`<option>${esc(u.u)}</option>`).join('');
  $('pper').innerHTML='<option value="">Elige</option>'+[...d.personal].sort((a,b)=>a.localeCompare(b,'es')).map(a=>`<option>${esc(a)}</option>`).join('')+`<option value="${OTRO}">No está en la lista</option>`;
  if(d.coord){partes=d.partes.map(fila);pers=d.partesPersonal.map(filaP);$('t-partes').classList.remove('oculto')}
  iniciar();iniciarP();$('guardar').disabled=false;aviso('');ruta();},
- m=>aviso('No se ha podido abrir: '+m+' Recarga la página.','mal'));
+ m=>{ponerBoton();aviso('No se ha podido abrir: '+m+' Recarga la página.','mal')});
 }
 </script>
-<script async src="https://script.google.com/macros/s/AKfycbz2LFRhlvnlUjr_QZFW5cuY3ayE-wmXCCg1TdtUCNDJ6SEosNMetkZP6muz1NVwFDMXhQ/exec?boton=1&repo=fmargon780/accidentes-jorge-guillen"></script>
 </body>
 </html>
