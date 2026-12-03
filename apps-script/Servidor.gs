@@ -26,6 +26,18 @@ var Servidor = (function () {
   COLS.forEach(function (c, i) { I[c] = i; });
   var COLS_TEXTO = ['Nº', 'Año académico', 'Fecha', 'Hora', 'Hora del aviso', 'Enviado el', 'Grabado el'];
 
+  // Pestaña PartesPersonal (fila 2): primero, en el orden de la notificación de Séneca; después, lo que Séneca no pide.
+  var FUERA = 'No va a Séneca', DESC_P = 'Descripción detallada del accidente';
+  var PROT = ['Instituto Nacional de la Seguridad Social', 'Mutua Colaboradora de la Seguridad Social',
+    'Mutualidad General de Funcionarios Civiles del Estado (MUFACE)'];
+  var COLS_P = ['Nº', 'Año académico', 'Persona afectada', 'Tipo', 'Fecha', 'Hora', 'Cuenta de cotización',
+    'Protección de contingencias profesionales', 'Otra mutua', DESC_P, 'Del colegio', 'Empresa u organismo', 'Lugar',
+    'Trabajo habitual', 'Tarea', 'Testigos', 'Observaciones', 'Lo envió', 'Enviado el', 'Estado', 'Grabado por',
+    'Grabado el', 'Datos completados por', 'Datos completados el'];
+  var IP = {};
+  COLS_P.forEach(function (c, i) { IP[c] = i; });
+  var COLS_TEXTO_P = ['Nº', 'Año académico', 'Fecha', 'Hora', 'Cuenta de cotización', 'Enviado el', 'Grabado el', 'Datos completados el'];
+
   function prop_(k) {
     var v = PropertiesService.getScriptProperties().getProperty(k);
     if (!v) throw new Error('La app todavía no está montada (falta ' + k + ').');
@@ -74,34 +86,48 @@ var Servidor = (function () {
   }
 
   // Solo los partes del curso actual: se mira la columna «Año académico» y se lee desde el primero de ese curso.
-  function partesDelCurso_(libro) {
-    var hoja = libro.getSheetByName('Partes'), ult = hoja.getLastRow();
+  function partesDelCurso_(hoja, ncols) {
+    var ult = hoja ? hoja.getLastRow() : 0;
     if (ult < 2) return [];
     var anio = anioActual_(), iA = I['Año académico'];
     var col = hoja.getRange(2, iA + 1, ult - 1, 1).getValues(), primera = -1;
     for (var i = 0; i < col.length; i++) if (t_(col[i][0]) === anio) { primera = i; break; }
     if (primera < 0) return [];
-    return hoja.getRange(2 + primera, 1, ult - 1 - primera, COLS.length).getValues()
+    return hoja.getRange(2 + primera, 1, ult - 1 - primera, ncols).getValues()
       .filter(function (r) { return t_(r[iA]) === anio; })
       .map(function (r) { return r.map(t_); });
+  }
+
+  function personal_(libro) {
+    var h = libro.getSheetByName('Personal'), ult = h ? h.getLastRow() : 0;
+    if (ult < 2) return [];
+    return h.getRange(2, 1, ult - 1, 1).getValues().map(function (f) { return t_(f[0]).trim(); }).filter(Boolean);
   }
 
   // La única llamada al abrir la página.
   function cargar() {
     var libro = libro_(), correo = correo_(), coord = esCoord_(libro, correo);
-    var r = { correo: correo, coord: coord, unidades: unidades_(libro) };
-    if (coord) { r.cols = COLS; r.partes = partesDelCurso_(libro); }
+    var r = { correo: correo, coord: coord, unidades: unidades_(libro), personal: personal_(libro) };
+    if (coord) {
+      r.cols = COLS; r.partes = partesDelCurso_(libro.getSheetByName('Partes'), COLS.length);
+      r.colsPersonal = COLS_P; r.partesPersonal = partesDelCurso_(libro.getSheetByName('PartesPersonal'), COLS_P.length);
+      r.ultimaCuenta = PropertiesService.getScriptProperties().getProperty('ULTIMA_CUENTA') || '';
+    }
     return r;
   }
+
+  function fechaOk_(f) {
+    var d = /^(\d{4})-(\d{2})-(\d{2})$/.exec(f);
+    return !!d && new Date(+d[1], +d[2] - 1, +d[3]).getMonth() === +d[2] - 1;
+  }
+  function horaOk_(h) { return /^([01]\d|2[0-3]):[0-5]\d$/.test(h); }
 
   function validar_(p) {
     var f = [];
     if (!p.unidad) f.push('Unidad');
     if (!p.alumno) f.push('Alumno');
-    var d = /^(\d{4})-(\d{2})-(\d{2})$/.exec(p.fecha);
-    var ok = d && new Date(+d[1], +d[2] - 1, +d[3]).getMonth() === +d[2] - 1;
-    if (!ok) f.push('Fecha');
-    if (!/^([01]\d|2[0-3]):[0-5]\d$/.test(p.hora)) f.push('Hora');
+    if (!fechaOk_(p.fecha)) f.push('Fecha');
+    if (!horaOk_(p.hora)) f.push('Hora');
     if (!p.lugar) f.push('Lugar');
     if (!p.desc) f.push('Descripción');
     if (!p.avisa) f.push('Quién avisa a la familia');
@@ -120,7 +146,7 @@ var Servidor = (function () {
       haciendo: lista_(q.haciendo, HACIENDO), desc: corto_(q.desc, 5000),
       lesion: lista_(q.lesion, LESIONES.concat(['Otras'])), lesionOtra: corto_(q.lesionOtra, 200),
       asistencia: corto_(q.asistencia, 3), quienAsis: corto_(q.quienAsis, 200), hizo: lista_(q.hizo, HIZO),
-      avisa: corto_(q.avisa, 200), horaAviso: /^([01]\d|2[0-3]):[0-5]\d$/.test(q.horaAviso) ? q.horaAviso : '',
+      avisa: corto_(q.avisa, 200), horaAviso: horaOk_(q.horaAviso) ? q.horaAviso : '',
       informe: corto_(q.informe, 10), testigos: corto_(q.testigos, 1000), desp: corto_(q.desp, 1000), doc: doc
     };
   }
@@ -151,19 +177,16 @@ var Servidor = (function () {
     return f;
   }
 
-  // Un solo envío: valida, numera, sube el informe si lo hay y añade la fila nueva sin releer la hoja.
-  function guardar(parte) {
-    var correo = correo_(), p = limpiar_(parte), falta = validar_(p);
-    if (falta.length) throw new Error('Falta: ' + falta.join(', ') + '.');
+  // Un solo envío: bloquea, numera (un solo contador para todos los partes), construye la fila y la añade sin releer la hoja.
+  function anadir_(hoja, hacerFila) {
     var lock = LockService.getScriptLock();
     lock.waitLock(20000);
     try {
       var ahora = new Date(), anio = fmt_(ahora, 'yyyy'), props = PropertiesService.getScriptProperties();
       var cont = parseInt(props.getProperty('CONT_' + anio) || '0', 10) + 1;
       var numero = anio + '/' + (cont < 100 ? ('00' + cont).slice(-3) : String(cont));
-      var enlace = p.doc ? guardarDoc_(p.doc, numero) : '';
-      var fila = fila_(p, numero, enlace, correo, ahora);
-      libro_().getSheetByName('Partes').appendRow(fila);
+      var fila = hacerFila(numero, ahora);
+      libro_().getSheetByName(hoja).appendRow(fila);
       props.setProperty('CONT_' + anio, String(cont));
       return { n: numero, fila: fila.map(function (v) { return v.replace(/^'(?=[=+\-@])/, ''); }) };
     } finally {
@@ -171,22 +194,109 @@ var Servidor = (function () {
     }
   }
 
-  function marcar(numero, estado) {
-    var libro = libro_(), correo = correo_();
-    exigirCoord_(libro, correo);
-    if (estado !== PENDIENTE && estado !== GRABADO) throw new Error('Estado no válido.');
-    var hoja = libro.getSheetByName('Partes');
+  function guardar(parte) {
+    var correo = correo_(), p = limpiar_(parte), falta = validar_(p);
+    if (falta.length) throw new Error('Falta: ' + falta.join(', ') + '.');
+    return anadir_('Partes', function (numero, ahora) {
+      return fila_(p, numero, p.doc ? guardarDoc_(p.doc, numero) : '', correo, ahora);
+    });
+  }
+
+  // ---- Parte de personal (fila 2) ----
+  function limpiarP_(q) {
+    q = q || {};
+    return { colegio: corto_(q.delColegio, 2), persona: corto_(q.persona, 150), empresa: corto_(q.empresa, 200), tipo: corto_(q.tipo, 12),
+      fecha: corto_(q.fecha, 10), hora: corto_(q.hora, 5), lugar: corto_(q.lugar, 200), trabajo: corto_(q.trabajo, 200),
+      tarea: corto_(q.tarea, 500), desc: corto_(q.desc, 5000), testigos: corto_(q.testigos, 1000), obs: corto_(q.obs, 1000) };
+  }
+  function validarP_(p) {
+    var f = [];
+    if (p.colegio !== 'Sí' && p.colegio !== 'No') f.push('¿Es del colegio?');
+    if (!p.persona) f.push(p.colegio === 'No' ? 'Nombre y apellidos' : 'Persona afectada');
+    if (p.colegio === 'No' && !p.empresa) f.push('Empresa u organismo');
+    if (p.tipo !== 'Accidente' && p.tipo !== 'Incidente') f.push('Tipo');
+    if (!fechaOk_(p.fecha)) f.push('Fecha');
+    if (!horaOk_(p.hora)) f.push('Hora');
+    if (!p.lugar) f.push('Lugar');
+    if (!p.desc) f.push('Descripción');
+    return f;
+  }
+  function filaP_(p, numero, correo, ahora) {
+    var f = COLS_P.map(function () { return ''; });
+    function pon(c, v) { f[IP[c]] = seguro_(v); }
+    pon('Nº', numero); pon('Año académico', anioDeFecha_(p.fecha)); pon('Persona afectada', p.persona); pon('Tipo', p.tipo);
+    pon('Fecha', fechaEs_(p.fecha)); pon('Hora', p.hora); pon(DESC_P, p.desc); pon('Del colegio', p.colegio);
+    pon('Empresa u organismo', p.colegio === 'No' ? p.empresa : ''); pon('Lugar', p.lugar); pon('Trabajo habitual', p.trabajo);
+    pon('Tarea', p.tarea); pon('Testigos', p.testigos); pon('Observaciones', p.obs); pon('Lo envió', correo);
+    pon('Enviado el', fmt_(ahora, 'dd/MM/yyyy HH:mm')); pon('Estado', p.colegio === 'No' ? FUERA : PENDIENTE);
+    return f;
+  }
+  function guardarPersonal(parte) {
+    var correo = correo_(), p = limpiarP_(parte), falta = validarP_(p);
+    if (falta.length) throw new Error('Falta: ' + falta.join(', ') + '.');
+    return anadir_('PartesPersonal', function (numero, ahora) { return filaP_(p, numero, correo, ahora); });
+  }
+  function buscar_(hoja, numero) {
     var celda = hoja.getRange(1, 1, hoja.getLastRow(), 1).createTextFinder(String(numero)).matchEntireCell(true).findNext();
     if (!celda) throw new Error('No encuentro el parte ' + numero + '.');
+    return celda.getRow();
+  }
+  function leerP_(hoja, fila) { return hoja.getRange(fila, 1, 1, COLS_P.length).getValues()[0].map(t_); }
+
+  function completarPersonal(numero, cuenta, proteccion, otraMutua) {
+    var libro = libro_(), correo = correo_();
+    exigirCoord_(libro, correo);
+    if (PROT.indexOf(proteccion) < 0) throw new Error('Elige la protección de contingencias profesionales.');
+    var hoja = libro.getSheetByName('PartesPersonal'), n = buscar_(hoja, numero);
+    if (leerP_(hoja, n)[IP['Del colegio']] !== 'Sí') throw new Error('Este parte no va a Séneca: no lleva datos de cotización.');
+    var c = corto_(cuenta, 60), m = corto_(otraMutua, 200), cuando = fmt_(new Date(), 'dd/MM/yyyy HH:mm');
+    hoja.getRange(n, IP['Cuenta de cotización'] + 1, 1, 3).setValues([[seguro_(c), proteccion, seguro_(m)]]);
+    hoja.getRange(n, IP['Datos completados por'] + 1, 1, 2).setValues([[correo, cuando]]);
+    if (c) PropertiesService.getScriptProperties().setProperty('ULTIMA_CUENTA', c);
+    return { cuenta: c, proteccion: proteccion, otraMutua: m, por: correo, el: cuando };
+  }
+
+  // `lista` es 'personal' para los partes de personal; sin ella, el parte es de alumnado.
+  function marcar(numero, estado, lista) {
+    var libro = libro_(), correo = correo_(), pers = lista === 'personal';
+    exigirCoord_(libro, correo);
+    if (estado !== PENDIENTE && estado !== GRABADO) throw new Error('Estado no válido.');
+    var hoja = libro.getSheetByName(pers ? 'PartesPersonal' : 'Partes'), fila = buscar_(hoja, numero);
+    if (pers) {
+      var v = leerP_(hoja, fila);
+      if (v[IP['Del colegio']] !== 'Sí') throw new Error('Este parte no va a Séneca: su estado no se cambia.');
+      if (estado === GRABADO && !(v[IP['Cuenta de cotización']] && v[IP['Protección de contingencias profesionales']]))
+        throw new Error('Antes, rellena la cuenta de cotización y la protección.');
+    }
     var grabado = estado === GRABADO, por = grabado ? correo : '', cuando = grabado ? fmt_(new Date(), 'dd/MM/yyyy HH:mm') : '';
-    hoja.getRange(celda.getRow(), I['Estado'] + 1, 1, 3).setValues([[estado, por, cuando]]);
+    hoja.getRange(fila, (pers ? IP : I)['Estado'] + 1, 1, 3).setValues([[estado, por, cuando]]);
     return { estado: estado, grabadoPor: por, grabadoEl: cuando };
+  }
+
+  // Crea las pestañas del personal que falten, sin tocar nada más.
+  function pestanasPersonal_(libro) {
+    var nuevas = [];
+    if (!libro.getSheetByName('PartesPersonal')) {
+      var h = libro.insertSheet('PartesPersonal');
+      h.getRange(1, 1, 1, COLS_P.length).setValues([COLS_P]).setFontWeight('bold');
+      h.setFrozenRows(1);
+      COLS_TEXTO_P.forEach(function (c) { h.getRange(1, IP[c] + 1, Math.max(h.getMaxRows(), 5000), 1).setNumberFormat('@'); });
+      nuevas.push('PartesPersonal');
+    }
+    if (!libro.getSheetByName('Personal')) {
+      libro.insertSheet('Personal').getRange(1, 1, 1, 1).setValues([['Nombre (como en Séneca)']]).setFontWeight('bold');
+      nuevas.push('Personal');
+    }
+    return nuevas;
   }
 
   // La ejecuta Claude una vez desde el editor de Apps Script.
   function montar() {
     var props = PropertiesService.getScriptProperties();
-    if (props.getProperty('HOJA_ID')) return 'Ya está montada.';
+    if (props.getProperty('HOJA_ID')) {
+      var antes = pestanasPersonal_(libro_());
+      return antes.length ? 'Ya estaba montada. Pestañas añadidas: ' + antes.join(', ') + '.' : 'Ya está montada.';
+    }
     var libro = SpreadsheetApp.create(NOMBRE_HOJA);
     var partes = libro.getActiveSheet().setName('Partes');
     partes.getRange(1, 1, 1, COLS.length).setValues([COLS]).setFontWeight('bold');
@@ -194,6 +304,7 @@ var Servidor = (function () {
     COLS_TEXTO.forEach(function (c) { partes.getRange(1, I[c] + 1, Math.max(partes.getMaxRows(), 5000), 1).setNumberFormat('@'); });
     libro.insertSheet('Alumnado').getRange(1, 1, 1, 3).setValues([['Unidad', 'Curso (como en Séneca)', 'Alumno o alumna']]).setFontWeight('bold');
     libro.insertSheet('Coordinacion').getRange(1, 1, 3, 1).setValues([['Correo'], [COORDINADORA], [EDITOR]]).setFontWeight('bold');
+    pestanasPersonal_(libro);
     var carpeta = DriveApp.createFolder(NOMBRE_CARPETA);
     props.setProperties({ HOJA_ID: libro.getId(), CARPETA_ID: carpeta.getId() });
     var avisos = [];
@@ -204,5 +315,6 @@ var Servidor = (function () {
     return 'Montada. Hoja: ' + libro.getUrl() + ' · Carpeta: ' + carpeta.getUrl() + (avisos.length ? ' · ' + avisos.join(' · ') : '');
   }
 
-  return { cargar: cargar, guardar: guardar, marcar: marcar, montar: montar, COLS: COLS, anioAcademico: anioAcademico_ };
+  return { cargar: cargar, guardar: guardar, guardarPersonal: guardarPersonal, completarPersonal: completarPersonal, marcar: marcar,
+    montar: montar, COLS: COLS, COLS_P: COLS_P, PROT: PROT, anioAcademico: anioAcademico_ };
 })();

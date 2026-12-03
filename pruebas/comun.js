@@ -30,6 +30,10 @@ function entorno(opciones = {}) {
     Alumnado: hoja('Alumnado', opciones.alumnado || [['Unidad', 'Curso', 'Alumno'], ['4ºB', '4º de Educ.Prima.', 'Alumna Inventada Uno'], ['4ºB', '4º de Educ.Prima.', 'Alumno Inventado Dos']]),
     Coordinacion: hoja('Coordinacion', [['Correo'], ['coord.inventada@g.educaand.es']])
   };
+  if (!opciones.sinPersonal) {   // hoja ya montada antes de la fila 2: no tiene estas dos pestañas
+    libro.PartesPersonal = hoja('PartesPersonal', opciones.partesPersonal || [[]]);
+    libro.Personal = hoja('Personal', opciones.personal || [['Nombre (como en Séneca)'], ['Persona Inventada Uno'], ['Persona Inventada Dos']]);
+  }
   const props = Object.assign({ HOJA_ID: 'hoja1', CARPETA_ID: 'carpeta1' }, opciones.props || {});
   const archivos = [];
   const ahora = opciones.ahora || new Date(2026, 11, 3, 12, 30);
@@ -44,7 +48,7 @@ function entorno(opciones = {}) {
       formatDate: (d, z, f) => f.replace('yyyy', d.getFullYear()).replace('dd', dosDig(d.getDate())).replace('MM', dosDig(d.getMonth() + 1)).replace('HH', dosDig(d.getHours())).replace('mm', dosDig(d.getMinutes())).replace('M', d.getMonth() + 1),
       base64Decode: s => Buffer.from(s, 'base64'), newBlob: (b, t, n) => ({ bytes: b, tipo: t, nombre: n })
     },
-    SpreadsheetApp: { openById: () => ({ getSheetByName: n => libro[n] }) },
+    SpreadsheetApp: { openById: () => ({ getSheetByName: n => libro[n] || null, insertSheet: n => (libro[n] = hoja(n, [])) }) },
     DriveApp: { getFolderById: () => ({ createFile: b => { archivos.push(b); return { getUrl: () => 'https://drive.google.com/file/d/inventado/view' }; } }) },
     Logger: { log() {} }
   };
@@ -58,4 +62,7 @@ const PARTE = () => ({ unidad: '4ºB', curso: '4º de Educ.Prima.', alumno: 'Alu
   asistencia: 'Sí', quienAsis: 'La tutora', hizo: ['Primeros auxilios en el colegio'], avisa: 'La tutora', horaAviso: '10:30',
   informe: 'No', testigos: 'Maestra de guardia', desp: '', doc: null });
 
-module.exports = { leer, RAIZ, entorno, hoja, PARTE };
+const PARTE_P = () => ({ delColegio: 'Sí', persona: 'Persona Inventada Uno', empresa: '', tipo: 'Accidente', fecha: '2026-12-03', hora: '09:40',
+  lugar: 'Pasillo', trabajo: 'Maestra de Primaria', tarea: 'Recogía material', desc: 'Resbaló al salir del aula.', testigos: 'Otra maestra', obs: '' });
+
+module.exports = { leer, RAIZ, entorno, hoja, PARTE, PARTE_P };

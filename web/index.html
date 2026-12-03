@@ -55,7 +55,7 @@ td{border-bottom:1px solid var(--line);padding:7px 6px;vertical-align:top}
 tr.sel td{background:var(--acs)}
 tbody tr{cursor:pointer}
 .est{display:inline-block;border-radius:999px;padding:2px 9px;font-size:12px;font-weight:600;white-space:nowrap}
-.est.p{background:var(--warnbg);color:var(--warn)}.est.g{background:var(--acs);color:var(--ac)}
+.est.p{background:var(--warnbg);color:var(--warn)}.est.g{background:var(--acs);color:var(--ac)}.est.n{background:var(--line);color:var(--mut)}
 dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 12px;margin:0;font-size:14px}
 dt{color:var(--mut)}dd{margin:0;overflow-wrap:anywhere}
 @media(max-width:820px){.grid,.lista{grid-template-columns:minmax(0,1fr)}.row{--n:1!important}nav{margin-left:0}}
@@ -66,7 +66,7 @@ dt{color:var(--mut)}dd{margin:0;overflow-wrap:anywhere}
   <h1>Partes de accidente</h1><span class="cen">CEIP Jorge Guillén</span>
   <nav>
     <a href="#parte" id="t-parte" class="on">Accidente de alumno</a>
-    <a class="off" title="Todavía no está">Accidente de personal</a>
+    <a href="#personal" id="t-personal">Accidente de personal</a>
     <a href="#partes" id="t-partes" class="oculto">Partes recibidos</a>
   </nav>
   <span class="quien" id="quien"></span>
@@ -131,8 +131,44 @@ dt{color:var(--mut)}dd{margin:0;overflow-wrap:anywhere}
  </form>
 </section>
 
+<section id="v-personal" class="oculto">
+ <form id="fp" novalidate>
+ <div class="grid">
+  <div class="card">
+   <h2>Persona y accidente</h2>
+   <div class="f"><b>¿Es del colegio?</b>
+    <div class="chips" id="pcole" data-g="pcole" data-uno="1" data-fijo="1"><button type="button" class="chip">Sí</button><button type="button" class="chip">No</button></div></div>
+   <div class="row">
+    <label class="f" id="pw-per"><b class="req">Persona afectada</b><select id="pper"></select></label>
+    <label class="f oculto" id="pw-nom"><b class="req">Nombre y apellidos</b><input id="pnom"></label>
+    <label class="f oculto" id="pw-emp"><b class="req">Empresa u organismo</b><input id="pemp"></label>
+   </div>
+   <span class="ayuda oculto" id="pw-av">Este parte se guarda en la app, pero no va a Séneca.</span>
+   <div class="f"><b class="req">Tipo</b>
+    <div class="chips" id="ptipo" data-g="ptipo" data-uno="1"><button type="button" class="chip">Accidente</button><button type="button" class="chip">Incidente</button></div></div>
+   <div class="row">
+    <label class="f"><b class="req">Fecha</b><input type="date" id="pfecha"></label>
+    <label class="f"><b class="req">Hora</b><input type="time" id="phora"></label>
+   </div>
+   <label class="f"><b class="req">Lugar del accidente</b><input id="plugar" list="lugares" placeholder="Patio, aula de 3ºA, escaleras..."></label>
+   <div class="row">
+    <label class="f"><b>Trabajo habitual</b><input id="ptrab" placeholder="Maestra de Primaria, monitor de comedor..."></label>
+    <label class="f"><b>Qué tarea estaba haciendo</b><input id="ptarea"></label>
+   </div>
+   <label class="f"><b class="req">Descripción detallada del accidente</b><textarea id="pdesc" placeholder="Cómo ocurrió, en qué orden y qué parte del cuerpo se dañó."></textarea></label>
+  </div>
+  <div class="card">
+   <h2>Otros datos</h2>
+   <label class="f"><b>Testigos</b><textarea id="ptest" style="min-height:110px" placeholder="Personas adultas que lo vieron"></textarea></label>
+   <label class="f"><b>Observaciones</b><textarea id="pobs" style="min-height:110px"></textarea></label>
+  </div>
+ </div>
+ </form>
+</section>
+
 <section id="v-partes" class="oculto">
- <div class="lista">
+ <div class="chips" id="lst" data-uno="1" data-fijo="1" style="margin-bottom:10px"><button type="button" class="chip" aria-pressed="true">Alumnado</button><button type="button" class="chip">Personal</button></div>
+ <div class="lista" id="lal">
   <div class="card">
    <div class="filtros">
     <input id="buscar" placeholder="Buscar alumno o unidad">
@@ -142,6 +178,17 @@ dt{color:var(--mut)}dd{margin:0;overflow-wrap:anywhere}
    <table><thead><tr><th>Fecha</th><th>Alumno o alumna</th><th>Unidad</th><th>Lesión</th><th>Informe</th><th>Estado</th></tr></thead><tbody id="tb"></tbody></table>
   </div>
   <div class="card" id="det"><span class="ayuda">Elige un parte de la lista para ver sus datos.</span></div>
+ </div>
+ <div class="lista oculto" id="lpe">
+  <div class="card">
+   <div class="filtros">
+    <input id="pbuscar" placeholder="Buscar persona">
+    <select id="pestado"><option value="">Todos los estados</option><option>Pendiente de grabar</option><option>Grabado en Séneca</option><option>No va a Séneca</option></select>
+    <span class="ayuda" id="pcuenta"></span>
+   </div>
+   <table><thead><tr><th>Fecha</th><th>Persona</th><th>Tipo</th><th>Datos de cotización</th><th>Estado</th></tr></thead><tbody id="ptb"></tbody></table>
+  </div>
+  <div class="card" id="pdet"><span class="ayuda">Elige un parte de la lista para ver sus datos.</span></div>
  </div>
 </section>
 </main>
@@ -159,9 +206,9 @@ const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const SENECA='Descripción detallada y circunstanciada de los hechos',LESIONES=['Contusiones','Quemaduras','Asfixias','Fracturas','Hemorragias','Intoxicaciones','Nasal'];
 const PEND='Pendiente de grabar',GRAB='Grabado en Séneca',OTRO='__otro__',MAX_DOC=8e6;
-let D=null,partes=[],sel=null,guardando=false;
+let D=null,partes=[],pers=[],sel=null,selP=null,guardando=false,vista='parte';
 
-// Las únicas tres llamadas al servidor: abrir (cargar), guardar y marcar. Nada más se llama mientras se rellena.
+// Las únicas llamadas al servidor: abrir (cargar), guardar (alumnos o personal), marcar y completar datos. Nada más se llama mientras se rellena.
 function llamar(nombre,args,ok,mal){
  google.script.run.withSuccessHandler(ok).withFailureHandler(e=>mal(String(e&&e.message||e).replace(/^(Error|Exception): /,'')))[nombre](...args);}
 function aviso(t,tipo){$('msg').className='msg'+(tipo?' '+tipo:'');$('msg').textContent=t;}
@@ -179,21 +226,21 @@ function cambiaAlumno(){$('w-otro').classList.toggle('oculto',$('alumno').value!
 $('unidad').addEventListener('change',cambiaUnidad);$('alumno').addEventListener('change',cambiaAlumno);
 
 function iniciar(){$('f').reset();$('fecha').value=hoy();$('hora').value=ahora();cambiaUnidad();
- document.querySelectorAll('.chip').forEach(c=>c.setAttribute('aria-pressed','false'));
+ $('f').querySelectorAll('.chip').forEach(c=>c.setAttribute('aria-pressed','false'));
  ['w-quien','w-doc','lesionOtra'].forEach(i=>$(i).classList.add('oculto'));$('infAyuda').textContent='';
  document.querySelectorAll('.err').forEach(e=>e.classList.remove('err'));}
 document.querySelectorAll('.chips').forEach(box=>box.addEventListener('click',e=>{const c=e.target.closest('.chip');if(!c)return;
- const on=c.getAttribute('aria-pressed')!=='true';
+ const on=!!box.dataset.fijo||c.getAttribute('aria-pressed')!=='true';
  if(box.dataset.uno)box.querySelectorAll('.chip').forEach(x=>x.setAttribute('aria-pressed','false'));
  c.setAttribute('aria-pressed',String(on));box.classList.remove('err');
  if(c.dataset.otra)$(c.dataset.otra).classList.toggle('oculto',!on);
+ if(box.id==='pcole')cambiaP();if(box.id==='lst')ruta();
  if(box.id==='asis')$('w-quien').classList.toggle('oculto',val('asistencia')[0]!=='Sí');
  if(box.id==='inf'){const v=val('informe')[0];$('w-doc').classList.toggle('oculto',v!=='Sí');
   $('infAyuda').textContent=v==='Pendiente'?'Cuando lo tengas, entrégaselo a la coordinadora.':v==='Sí'?'Súbelo aquí o entrégaselo a la coordinadora.':'';}
 }));
-$('f').addEventListener('input',e=>e.target.classList.remove('err'));
-$('f').addEventListener('change',e=>e.target.classList.remove('err'));
-$('limpiar').addEventListener('click',()=>{iniciar();aviso('')});
+['f','fp'].forEach(i=>['input','change'].forEach(v=>$(i).addEventListener(v,e=>e.target.classList.remove('err'))));
+$('limpiar').addEventListener('click',()=>{vista==='personal'?iniciarP():iniciar();aviso('')});
 
 function leerDoc(f,fin){const r=new FileReader();r.onload=()=>fin({nombre:f.name,tipo:f.type,datos:String(r.result).split(',')[1]||''});r.onerror=()=>fin(null);r.readAsDataURL(f);}
 function guardar(){
@@ -214,12 +261,34 @@ function guardar(){
    fecha:$('fecha').value,hora:$('hora').value,lugar:$('lugar').value,haciendo:val('haciendo'),desc:$('desc').value,lesion:val('lesion'),lesionOtra:$('lesionOtra').value,
    asistencia:val('asistencia')[0],quienAsis:$('quienAsis').value,hizo:val('hizo'),avisa:$('avisa').value,horaAviso:$('horaAviso').value,
    informe:val('informe')[0],testigos:$('testigos').value,desp:$('desp').value,doc};
-  llamar('guardar',[p],r=>{guardando=false;$('guardar').disabled=false;if(D.coord&&r.fila)partes.push(fila(r.fila));
-   iniciar();aviso('Parte '+r.n+' guardado. La coordinadora ya lo tiene.','ok')},
-   m=>{guardando=false;$('guardar').disabled=false;aviso('No se ha guardado: '+m,'mal')});};
+  mandar('guardar',p,r=>{if(D.coord&&r.fila)partes.push(fila(r.fila))},iniciar);};
  if(f)leerDoc(f,d=>d?enviar(d):(guardando=false,$('guardar').disabled=false,aviso('No he podido leer el informe.','mal')));else enviar(null);
 }
-$('guardar').addEventListener('click',guardar);
+$('guardar').addEventListener('click',()=>vista==='personal'?guardarP():guardar());
+function mandar(fn,p,ok,reinicio){guardando=true;$('guardar').disabled=true;aviso('Guardando…');
+ llamar(fn,[p],r=>{guardando=false;$('guardar').disabled=false;ok(r);reinicio();aviso('Parte '+r.n+' guardado. La coordinadora ya lo tiene.','ok')},
+  m=>{guardando=false;$('guardar').disabled=false;aviso('No se ha guardado: '+m,'mal')});}
+
+// Parte de personal
+function cambiaP(){const col=val('pcole')[0]!=='No',otro=$('pper').value===OTRO;
+ $('pw-per').classList.toggle('oculto',!col);$('pw-nom').classList.toggle('oculto',col&&!otro);$('pw-emp').classList.toggle('oculto',col);$('pw-av').classList.toggle('oculto',col);}
+$('pper').addEventListener('change',cambiaP);
+function iniciarP(){$('fp').reset();$('pfecha').value=hoy();$('phora').value=ahora();
+ $('fp').querySelectorAll('.chip').forEach(c=>c.setAttribute('aria-pressed','false'));$('pcole').firstElementChild.setAttribute('aria-pressed','true');
+ cambiaP();document.querySelectorAll('.err').forEach(e=>e.classList.remove('err'));}
+function guardarP(){
+ if(guardando)return;
+ document.querySelectorAll('.err').forEach(e=>e.classList.remove('err'));
+ const falta=[],col=val('pcole')[0]!=='No',otro=$('pper').value===OTRO,er=(i,n)=>{$(i).classList.add('err');falta.push(n)};
+ if(col&&!$('pper').value)er('pper','Persona afectada');
+ if((!col||otro)&&!$('pnom').value.trim())er('pnom','Nombre y apellidos');
+ if(!col&&!$('pemp').value.trim())er('pemp','Empresa u organismo');
+ if(!val('ptipo').length)er('ptipo','Tipo');
+ [['pfecha','Fecha'],['phora','Hora'],['plugar','Lugar'],['pdesc','Descripción']].forEach(([i,n])=>{if(!$(i).value.trim())er(i,n)});
+ if(falta.length){aviso('Falta: '+falta.join(', ')+'.','mal');return}
+ mandar('guardarPersonal',{delColegio:col?'Sí':'No',persona:col&&!otro?$('pper').value:$('pnom').value,empresa:col?'':$('pemp').value,tipo:val('ptipo')[0],
+  fecha:$('pfecha').value,hora:$('phora').value,lugar:$('plugar').value,trabajo:$('ptrab').value,tarea:$('ptarea').value,desc:$('pdesc').value,
+  testigos:$('ptest').value,obs:$('pobs').value},r=>{if(D.coord&&r.fila)pers.push(filaP(r.fila))},iniciarP);}
 
 // Partes recibidos (solo coordinación)
 const fila=r=>Object.fromEntries(D.cols.map((c,i)=>[c,r[i]]));
@@ -248,16 +317,46 @@ function detalle(){const p=partes.find(x=>x['Nº']===sel);if(!p){$('det').innerH
 $('tb').addEventListener('click',e=>{const r=e.target.closest('tr[data-n]');if(r){sel=r.dataset.n;pintar()}});
 $('buscar').addEventListener('input',pintar);$('festado').addEventListener('change',pintar);
 
-function ruta(){const v=location.hash==='#partes'&&D&&D.coord?'partes':'parte';
- $('v-parte').classList.toggle('oculto',v!=='parte');$('v-partes').classList.toggle('oculto',v!=='partes');$('pie').classList.toggle('oculto',v!=='parte');
- $('t-parte').classList.toggle('on',v==='parte');$('t-partes').classList.toggle('on',v==='partes');if(v==='partes')pintar();}
+const PERS='Persona afectada',COTI='Cuenta de cotización',PROTC='Protección de contingencias profesionales',DESCP='Descripción detallada del accidente';
+const PROT=['Instituto Nacional de la Seguridad Social','Mutua Colaboradora de la Seguridad Social','Mutualidad General de Funcionarios Civiles del Estado (MUFACE)'];
+const filaP=r=>Object.fromEntries(D.colsPersonal.map((c,i)=>[c,r[i]]));
+const cotiz=p=>p['Del colegio']==='Sí'?(p[COTI]&&p[PROTC]?'Completos':'Faltan'):'—';
+function pintarP(){const q=$('pbuscar').value.toLowerCase(),e=$('pestado').value;
+ const l=pers.filter(p=>(!q||p[PERS].toLowerCase().includes(q))&&(!e||p.Estado===e)).sort((a,b)=>orden(b).localeCompare(orden(a)));
+ $('pcuenta').textContent=l.length+(l.length===1?' parte · ':' partes · ')+pers.filter(p=>p.Estado===PEND).length+' por grabar';
+ $('ptb').innerHTML=l.map(p=>`<tr data-n="${esc(p['Nº'])}" class="${selP===p['Nº']?'sel':''}"><td>${esc(p.Fecha)}</td><td>${esc(p[PERS])}</td><td>${esc(p.Tipo)}</td><td>${cotiz(p)}</td><td><span class="est ${p.Estado===PEND?'p':p.Estado===GRAB?'g':'n'}">${esc(p.Estado)}</span></td></tr>`).join('')||'<tr><td colspan="5" class="ayuda">No hay partes con ese filtro.</td></tr>';
+ detalleP();}
+function detalleP(){const p=pers.find(x=>x['Nº']===selP);if(!p){$('pdet').innerHTML='<span class="ayuda">Elige un parte de la lista para ver sus datos.</span>';return}
+ const col=p['Del colegio']==='Sí',grab=p.Estado===GRAB,ok=!!(p[COTI]&&p[PROTC]),dl=a=>a.map(([k,v])=>`<dt>${esc(k)}</dt><dd>${esc(v||'—')}</dd>`).join('');
+ const cot=col?`<dt>${COTI}</dt><dd><input id="cc" value="${esc(p[COTI]||D.ultimaCuenta)}"></dd><dt>${PROTC}</dt><dd><select id="cp"><option value="">Elige</option>${PROT.map(x=>`<option${p[PROTC]===x?' selected':''}>${esc(x)}</option>`).join('')}</select></dd><dt>Otra mutua</dt><dd><input id="cm" value="${esc(p['Otra mutua'])}"></dd>`:'';
+ $('pdet').innerHTML=`<h2>Parte ${esc(p['Nº'])} · en el orden de Séneca</h2><dl>${dl([['Año académico',p['Año académico']],['Persona',p[PERS]],...(col?[]:[['Empresa u organismo',p['Empresa u organismo']]]),['Tipo',p.Tipo],['Fecha',p.Fecha],['Hora',p.Hora]])}${cot}${dl([['Descripción',p[DESCP]],['Lugar',p.Lugar],['Trabajo habitual',p['Trabajo habitual']],['Tarea',p.Tarea],['Testigos',p.Testigos],['Observaciones',p.Observaciones],['Lo envió',p['Lo envió']]])}</dl>`+(col?
+  `<div><button class="btn sec" id="gd" type="button">Guardar datos</button> <span class="ayuda" id="gdm"></span></div>
+  <div><button class="btn${grab?' sec':''}" id="pmarcar" type="button"${!grab&&!ok?' disabled':''}>${grab?'Volver a pendiente':'Marcar como grabado en Séneca'}</button> <span class="ayuda" id="pmm">${!grab&&!ok?'Antes, rellena la cuenta de cotización y la protección.':''}</span></div>`:'');
+ if(!col)return;
+ $('gd').addEventListener('click',()=>{if(!$('cp').value){$('gdm').textContent='Elige la protección de contingencias profesionales.';return}
+  const b=$('gd');b.disabled=true;
+  llamar('completarPersonal',[p['Nº'],$('cc').value,$('cp').value,$('cm').value],r=>{p[COTI]=r.cuenta;p[PROTC]=r.proteccion;p['Otra mutua']=r.otraMutua;
+   p['Datos completados por']=r.por;p['Datos completados el']=r.el;if(r.cuenta)D.ultimaCuenta=r.cuenta;pintarP()},m=>{b.disabled=false;$('gdm').textContent='No se ha guardado: '+m})});
+ $('pmarcar').addEventListener('click',()=>{const b=$('pmarcar');b.disabled=true;
+  llamar('marcar',[p['Nº'],grab?PEND:GRAB,'personal'],r=>{p.Estado=r.estado;p['Grabado por']=r.grabadoPor;p['Grabado el']=r.grabadoEl;pintarP()},
+   m=>{b.disabled=false;$('pmm').textContent='No se ha cambiado: '+m})});}
+$('ptb').addEventListener('click',e=>{const r=e.target.closest('tr[data-n]');if(r){selP=r.dataset.n;pintarP()}});
+$('pbuscar').addEventListener('input',pintarP);$('pestado').addEventListener('change',pintarP);
+
+function ruta(){const h=location.hash.slice(1);vista=h==='partes'&&D&&D.coord?'partes':h==='personal'?'personal':'parte';
+ ['parte','personal','partes'].forEach(x=>{$('v-'+x).classList.toggle('oculto',vista!==x);$('t-'+x).classList.toggle('on',vista===x)});
+ $('pie').classList.toggle('oculto',vista==='partes');
+ const pe=document.querySelector('#lst .chip[aria-pressed=true]').textContent==='Personal';
+ $('lal').classList.toggle('oculto',pe);$('lpe').classList.toggle('oculto',!pe);
+ if(vista==='partes')pe?pintarP():pintar();}
 addEventListener('hashchange',ruta);
 
 // Abrir: una sola llamada al servidor con todo lo que la página necesita.
 llamar('cargar',[],d=>{D=d;$('quien').textContent=d.correo;
  $('unidad').innerHTML='<option value="">'+(d.unidades.length?'Elige la unidad':'Todavía no hay unidades')+'</option>'+d.unidades.map(u=>`<option>${esc(u.u)}</option>`).join('');
- if(d.coord){partes=d.partes.map(fila);$('t-partes').classList.remove('oculto')}
- iniciar();$('guardar').disabled=false;aviso('');ruta();},
+ $('pper').innerHTML='<option value="">Elige</option>'+[...d.personal].sort((a,b)=>a.localeCompare(b,'es')).map(a=>`<option>${esc(a)}</option>`).join('')+`<option value="${OTRO}">No está en la lista</option>`;
+ if(d.coord){partes=d.partes.map(fila);pers=d.partesPersonal.map(filaP);$('t-partes').classList.remove('oculto')}
+ iniciar();iniciarP();$('guardar').disabled=false;aviso('');ruta();},
  m=>aviso('No se ha podido abrir: '+m+' Recarga la página.','mal'));
 }
 </script>

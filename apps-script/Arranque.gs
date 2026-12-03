@@ -19,7 +19,9 @@ function doGet() {
 // Lo que llama la página con google.script.run y lo que ejecuta Claude desde el editor.
 function cargar() { return servidor_().cargar(); }
 function guardar(parte) { return servidor_().guardar(parte); }
-function marcar(numero, estado) { return servidor_().marcar(numero, estado); }
+function marcar(numero, estado, lista) { return servidor_().marcar(numero, estado, lista); }
+function guardarPersonal(parte) { return servidor_().guardarPersonal(parte); }
+function completarPersonal(numero, cuenta, proteccion, otraMutua) { return servidor_().completarPersonal(numero, cuenta, proteccion, otraMutua); }
 function montar() { return servidor_().montar(); }
 
 function servidor_() {

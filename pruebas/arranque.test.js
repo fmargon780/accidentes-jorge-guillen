@@ -64,3 +64,10 @@ test('arranque: guarda en trozos los ficheros grandes y los recompone', () => {
 test('arranque: doGet sirve la página con su versión', () => {
   assert.equal(montar('2.3.4').ejecutar('doGet()').html, '<p>v2.3.4</p>');
 });
+
+test('arranque: expone las funciones que llama la página, también las del parte de personal', () => {
+  const src = leer('apps-script/Arranque.gs');
+  for (const f of ['cargar', 'guardar', 'marcar', 'guardarPersonal', 'completarPersonal', 'montar']) assert.match(src, new RegExp('^function ' + f + '\\(', 'm'), f);
+  assert.match(src, /function marcar\(numero, estado, lista\)/);
+  assert.match(src, /completarPersonal\(numero, cuenta, proteccion, otraMutua\) \{ return servidor_\(\)\.completarPersonal\(numero, cuenta, proteccion, otraMutua\)/);
+});

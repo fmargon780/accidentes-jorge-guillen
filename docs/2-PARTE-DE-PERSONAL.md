@@ -82,4 +82,17 @@ Del documento de Inma «Notificación de accidente/incidente de trabajo» (su Dr
 
 ## Revisión y respuestas durante el trabajo
 
-- (las apunta Claude Code, para Claude: qué ha hecho, qué no ha podido ver y sus dudas)
+- Segundo revisor (3-dic-2026, ayudante que no vio cómo se programó; navegador contra el servidor simulado en local, 1366×768 y 390×800; `npm test` 40 en verde):
+  - Pestaña, orden y dos columnas, sin barra para bajar (también con «No está en la lista» y con No): coincide.
+  - Rama Sí (lista, «No está en la lista» abre «Nombre y apellidos») y rama No (nombre, empresa, aviso): coincide.
+  - «Quién informa» no se pregunta; «Lo envió» es el correo: coincide. Obligatorios y «Falta: …» de cada rama: coincide.
+  - Guardar: mensaje con número y pantalla vacía (vuelve a Sí): coincide. Contador compartido con alumnos: no lo he podido ver en real; por código y prueba, sí.
+  - Partes recibidos: Alumnado queda como antes; Personal con buscador, filtro de tres estados, contador, columnas y detalle en el orden de Séneca: coincide.
+  - Cuenta con la última guardada, «Marcar» bloqueado sin cuenta y protección, parte de fuera sin esos campos ni botón: coincide.
+  - Servidor de Apps Script real (tiempos, `montar()`, contador): no lo he podido ver; juzgado por código y pruebas.
+  - Matiz: «Persona afectada» es una lista desplegable (se salta por la primera letra), igual que «Alumno» en alumnos.
+  - La app hace sin que el texto lo pida: en el detalle de un parte de fuera enseña también «Empresa u organismo» (si no, ese dato recogido no se vería); guarda «Del colegio» y quién y cuándo completó los datos (de las notas técnicas).
+  - Riesgo menor visto: `completarPersonal` y `marcar` no usan bloqueo (dos coordinadoras a la vez podrían pisarse); no se cambia.
+- Claude Code: en `completarPersonal` los tres datos y «Datos completados por/el» se escriben en dos `setValues` (no en uno): las columnas no son contiguas y reescribir la fila entera podría convertir en fórmula un texto con `'`.
+- Claude Code: `marcar` recibe un tercer parámetro `lista` (`'personal'`); para eso `apps-script/Arranque.gs` expone `guardarPersonal`, `completarPersonal` y `marcar(numero, estado, lista)`. **Hay que volver a pegar `Arranque.gs` en Apps Script y ejecutar `montar()` una vez** (añade las pestañas `PartesPersonal` y `Personal`); el proyecto todavía no está montado, así que se hace al montarlo (Claude, desde el chat).
+- Claude Code: versión 1.1.0, 40 pruebas en verde. Servidor local para el revisor: `node pruebas/servir.js` (solo 127.0.0.1).

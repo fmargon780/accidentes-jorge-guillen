@@ -1,5 +1,5 @@
 {
-  "version": "1.0.1",
+  "version": "1.1.0",
   "ficheros": [
     "apps-script/Servidor.gs",
     "web/index.html"
